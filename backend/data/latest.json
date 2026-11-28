@@ -1,6 +1,6 @@
 {
-  "scraped_at": "2026-11-28T15:39:51.441343+08:00",
-  "updated_at": "2026-11-28T15:39:51.441906+08:00",
+  "scraped_at": "2026-11-29T00:50:02.747847+08:00",
+  "updated_at": "2026-11-29T00:50:02.748206+08:00",
   "success": true,
   "data_source_version": "0.4-mpob-daily",
   "formula_status": "OFFICIAL",
@@ -73,7 +73,7 @@
     "source_url": "https://price.mpob.gov.my/pdf/daily/ffb/2026-11-27",
     "mpob_last_update": "2026-11-27T12:00:00+08:00",
     "is_indicative": false,
-    "scraped_at": "2026-11-28T15:39:51.439835+08:00"
+    "scraped_at": "2026-11-29T00:50:02.746789+08:00"
   },
   "oer": {
     "year": 2026,
@@ -228,7 +228,7 @@
     "source": "MPOB Prestasi Sawit (api/oer)",
     "source_url": "https://prestasisawit.mpob.gov.my/api/oer",
     "source_page_url": "https://prestasisawit.mpob.gov.my/en/oer",
-    "scraped_at": "2026-11-28T15:39:49.925896+08:00",
+    "scraped_at": "2026-11-29T00:50:00.615144+08:00",
     "in_app_since": "2026-11-10"
   },
   "fallback_used": false,
