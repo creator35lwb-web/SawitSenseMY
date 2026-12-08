@@ -1,7 +1,7 @@
 {
   "consecutive_failures": 0,
-  "last_success": "2026-12-07T23:06:10.951107+08:00",
+  "last_success": "2026-12-08T12:58:57.248852+08:00",
   "last_failure": "2026-11-10T12:05:28.571474+08:00",
-  "total_runs": 434,
+  "total_runs": 435,
   "last_error": "No CPO price this run; last good snapshot kept"
 }
