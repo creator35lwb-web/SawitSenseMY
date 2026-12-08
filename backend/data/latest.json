@@ -1,6 +1,6 @@
 {
-  "scraped_at": "2026-12-08T12:58:57.241682+08:00",
-  "updated_at": "2026-12-08T12:58:57.241970+08:00",
+  "scraped_at": "2026-12-09T02:09:42.759412+08:00",
+  "updated_at": "2026-12-09T02:09:42.759801+08:00",
   "success": true,
   "data_source_version": "0.4-mpob-daily",
   "formula_status": "OFFICIAL",
@@ -12,7 +12,7 @@
     "price_myr_per_tonne": 4211.0,
     "source": "MPOC Daily Palm Oil Prices",
     "source_url": "https://mpoc.org.my/daily-palm-oil-prices/",
-    "scraped_at": "2026-12-08T12:58:53.834513+08:00"
+    "scraped_at": "2026-12-09T02:09:39.673185+08:00"
   },
   "ffb": {
     "date": "2026-12-08",
@@ -72,7 +72,7 @@
     "source_url": "https://price.mpob.gov.my/pdf/daily/ffb/2026-12-08",
     "mpob_last_update": "2026-12-08T12:00:00+08:00",
     "is_indicative": false,
-    "scraped_at": "2026-12-08T12:58:57.240452+08:00"
+    "scraped_at": "2026-12-09T02:09:42.758182+08:00"
   },
   "oer": {
     "year": 2026,
@@ -227,7 +227,7 @@
     "source": "MPOB Prestasi Sawit (api/oer)",
     "source_url": "https://prestasisawit.mpob.gov.my/api/oer",
     "source_page_url": "https://prestasisawit.mpob.gov.my/en/oer",
-    "scraped_at": "2026-12-08T12:58:55.588719+08:00",
+    "scraped_at": "2026-12-09T02:09:41.457077+08:00",
     "in_app_since": "2026-11-10"
   },
   "fallback_used": false,
