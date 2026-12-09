@@ -1,19 +1,18 @@
 {
-  "scraped_at": "2026-12-09T11:42:09.941295+08:00",
-  "updated_at": "2026-12-09T11:42:09.941641+08:00",
+  "scraped_at": "2026-12-10T01:54:18.635877+08:00",
+  "updated_at": "2026-12-10T01:54:18.636165+08:00",
   "success": true,
   "data_source_version": "0.4-mpob-daily",
   "formula_status": "OFFICIAL",
   "is_indicative": false,
   "indicative_notice": null,
   "cpo": {
-    "date": "2026-12-07",
-    "date_raw": "7 Dec 26",
-    "price_myr_per_tonne": 4211.0,
+    "date": "2026-12-08",
+    "date_raw": "8 Dec 26",
+    "price_myr_per_tonne": 4138.0,
     "source": "MPOC Daily Palm Oil Prices",
     "source_url": "https://mpoc.org.my/daily-palm-oil-prices/",
-    "scraped_at": "2026-12-09T02:09:39.673185+08:00",
-    "carried_forward": true
+    "scraped_at": "2026-12-10T01:52:17.698766+08:00"
   },
   "ffb": {
     "date": "2026-12-08",
@@ -73,7 +72,8 @@
     "source_url": "https://price.mpob.gov.my/pdf/daily/ffb/2026-12-08",
     "mpob_last_update": "2026-12-08T12:00:00+08:00",
     "is_indicative": false,
-    "scraped_at": "2026-12-09T11:42:09.940263+08:00"
+    "scraped_at": "2026-12-09T11:42:09.940263+08:00",
+    "carried_forward": true
   },
   "oer": {
     "year": 2026,
@@ -229,12 +229,14 @@
     "source_url": "https://prestasisawit.mpob.gov.my/api/oer",
     "source_page_url": "https://prestasisawit.mpob.gov.my/en/oer",
     "scraped_at": "2026-12-09T11:42:08.282800+08:00",
-    "in_app_since": "2026-11-10"
+    "in_app_since": "2026-11-10",
+    "carried_forward": true
   },
   "fallback_used": false,
   "legacy_bepi_attempted": true,
   "legacy_bepi_success": false,
   "warnings": [
-    "MPOC daily CPO price unavailable this run; kept the previous price (2026-12-07)"
+    "MPOB OER unavailable this run; kept the previous figures (2026-10)",
+    "MPOB daily FFB reference price unavailable this run; kept the previous prices (2026-12-08)"
   ]
 }
