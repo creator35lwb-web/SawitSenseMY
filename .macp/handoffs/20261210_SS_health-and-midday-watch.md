@@ -21,6 +21,7 @@
   - `backend/monitor/midday.py`, `.github/workflows/midday_watch.yml`, and `day_without_prices` in `backend/scrapers/mpob_ffb.py`.
   - 36 new backend tests, covering the cases #61 lists. Backend: 263 pass; flake8 clean.
   - Its checks were run once against the real site, GitHub and MPOB, read-only: today's price was found live.
+- **#63, privacy:** on 13 Nov SS had used one of Alton's real sales (weight, price, transport, amount received; no dealer or date) as example and test figures for My Sales. They are replaced with made-up ones. Old commits still hold them; rewriting history isn't recommended.
 - **Records:** `PROJECT_STATUS.md` (performance measured again, #60 and #61 in the issues table, K29, D33 to D35), README, AGENTS.md, ADR-002 (an outdated risk corrected) and CHANGELOG.
 
 ## Not done

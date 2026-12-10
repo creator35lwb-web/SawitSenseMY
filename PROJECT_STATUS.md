@@ -291,6 +291,7 @@ Speed was measured on an emulated phone (412 px wide, CPU slowed 4×) loading th
 | PR | What it does |
 |----|--------------|
 | #62 (this PR) | The midday watch (D33): on weekdays it waits for MPOB's noon update and dispatches the scraper as soon as MPOB has a newer price than the site; and the records of the 10 Dec health check |
+| #63 | Privacy: one of Alton's real sales, used on 13 Nov as example and test figures for My Sales, replaced with made-up ones |
 
 ---
 

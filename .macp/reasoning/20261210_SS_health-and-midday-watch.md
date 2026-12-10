@@ -53,6 +53,12 @@
 - **The slow mobile profile is the reliable one:** 15.9–16.7 s against 15.5 s on 12 Nov, for 0.05 MB more. It caps below this machine's own connection, so the machine doesn't limit it.
 - **The 4G profile was limited by this machine's own connection,** which delivered the last bytes 10–15 s in. So it isn't compared with 12 Nov's figure. A first set of slow-profile runs, 21–35 s, came at a time when the connection was slower still; a request-timing run showed the waits were on the network.
 
+## A slip from 13 Nov, found and fixed (#63)
+
+- While building My Sales, SS typed one of Alton's real sales into the preview, the tests and code comments: its weight, price, transport and amount received. No dealer or date came with it.
+- The privacy check on 13 Nov searched only for dealer names and the totals. It didn't cover figures typed into test data, so they reached the public repo.
+- They are now replaced with made-up figures. The searches now cover the sale's own figures, and test data comes from round made-up numbers, never his records.
+
 ## What SS didn't do
 
 - **Read the feedback sheet:** Alton's yes is needed each time (13 Nov's was for that day).
