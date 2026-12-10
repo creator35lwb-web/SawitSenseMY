@@ -218,7 +218,7 @@ void main() {
     Map<String, dynamic> row([Map<String, dynamic> changes = const {}]) => {
           'date': '2026-10-23',
           'region': 'North',
-          'tonnes': 5.08,
+          'tonnes': 4.86,
           'price': 790,
           ...changes,
         };
@@ -227,7 +227,7 @@ void main() {
       final sale = Sale.tryParse(row())!;
       expect(sale.date, '2026-10-23');
       expect(sale.region, 'North');
-      expect(sale.tonnes, 5.08);
+      expect(sale.tonnes, 4.86);
       expect(sale.price, 790);
       expect(sale.transport, 0);
       expect(sale.oer, isNull);
@@ -262,7 +262,7 @@ void main() {
         () {
       expect(Sale.tryParse(row({'transport': 790})), isNull);
       expect(Sale.tryParse(row({'oer': 45})), isNull);
-      expect(Sale.tryParse(row({'transport': 23, 'oer': 18.25}))!.kept, 767);
+      expect(Sale.tryParse(row({'transport': 20, 'oer': 18.25}))!.kept, 770);
     });
 
     test('a dealer\'s name never gets in: only a letter A to F is kept', () {
@@ -339,9 +339,9 @@ void main() {
     const full = Sale(
       date: '2026-10-23',
       region: 'North',
-      tonnes: 5.08,
+      tonnes: 4.86,
       price: 790,
-      transport: 23,
+      transport: 20,
       oer: 18.25,
       label: 'A',
       mpobPrice: 47.87,
@@ -354,7 +354,7 @@ void main() {
       expect(
           journalToCsv([full, bare]),
           'date,region,tonnes,price,transport,oer,label,mpob_price,mpob_date\r\n'
-          '2026-10-23,North,5.08,790,23,18.25,A,47.87,2026-10-23\r\n'
+          '2026-10-23,North,4.86,790,20,18.25,A,47.87,2026-10-23\r\n'
           '2026-10-24,Sabah,3,740,,,,,\r\n');
     });
 
@@ -372,12 +372,12 @@ void main() {
       // A byte-order mark, semicolons, quoted cells, another column order, a
       // column of the reader's own, a day-first date and a decimal comma.
       final read = journalFromCsv('﻿Region;Date;Price;Tonnes;Notes\r\n'
-          '"north";23/10/2026;790;5,08;sold early\r\n')!;
+          '"north";23/10/2026;790;4,86;sold early\r\n')!;
       expect(read.sales.length, 1);
       expect(read.sales.single.region, 'North');
       expect(read.sales.single.date, '2026-10-23');
       expect(read.sales.single.price, 790);
-      expect(read.sales.single.tonnes, 5.08);
+      expect(read.sales.single.tonnes, 4.86);
     });
 
     test('rows that make no sale are counted, not guessed at', () {
@@ -704,7 +704,7 @@ void main() {
 
   group('Money', () {
     test('is written with thousands and cents', () {
-      expect(journalMoney(3896.2), '3,896.20');
+      expect(journalMoney(2468.1), '2,468.10');
       expect(journalMoney(765), '765.00');
       expect(journalMoney(1234567.891), '1,234,567.89');
       expect(journalMoney(0), '0.00');

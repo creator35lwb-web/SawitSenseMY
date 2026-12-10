@@ -26,7 +26,7 @@ String _plain(double value) {
   return s.endsWith('0') ? s.substring(0, s.length - 1) : s;
 }
 
-/// A sum of money: 3896.2 is "3,896.20".
+/// A sum of money: 2468.1 is "2,468.10".
 String journalMoney(double value) {
   final parts = value.abs().toStringAsFixed(2).split('.');
   final whole = parts[0];

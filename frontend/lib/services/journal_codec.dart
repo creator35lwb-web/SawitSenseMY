@@ -1,8 +1,8 @@
 // The two forms the sales journal takes outside the app's memory (D29):
 //
 //   - on the phone: one JSON text in the browser's storage,
-//       {"v":1,"sales":[{"date":"2026-10-23","region":"North","tonnes":5.08,
-//         "price":790,"transport":23,"oer":18.25,"label":"A",
+//       {"v":1,"sales":[{"date":"2026-10-23","region":"North","tonnes":4.86,
+//         "price":790,"transport":20,"oer":18.25,"label":"A",
 //         "mpob_price":47.87,"mpob_date":"2026-10-23"}]}
 //   - as a file the reader exports: CSV with the same names as its columns,
 //     which opens in Excel or Google Sheets.
