@@ -1,10 +1,6 @@
 {
-  "generated_at": "2026-12-10T01:54:18.642414+08:00",
+  "generated_at": "2026-12-10T15:33:46.225129+08:00",
   "days": [
-    {
-      "date": "2026-08-26",
-      "cpo_price": 4852.0
-    },
     {
       "date": "2026-08-27",
       "cpo_price": 4816.0
@@ -240,6 +236,10 @@
     {
       "date": "2026-12-08",
       "cpo_price": 4138.0
+    },
+    {
+      "date": "2026-12-09",
+      "cpo_price": 4148.0
     }
   ],
   "ffb_unit": "RM per tonne of FFB per 1% OER, at the mill gate",
@@ -771,6 +771,28 @@
         "East Coast": 42.46,
         "Sabah": 38.27,
         "Sarawak": 38.29
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "prices": {
+        "North": 42.19,
+        "South": 42.47,
+        "Central": 42.26,
+        "East Coast": 42.24,
+        "Sabah": 38.06,
+        "Sarawak": 38.08
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "prices": {
+        "North": 42.49,
+        "South": 42.77,
+        "Central": 42.56,
+        "East Coast": 42.54,
+        "Sabah": 38.34,
+        "Sarawak": 38.36
       }
     }
   ]

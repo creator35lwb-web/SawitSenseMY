@@ -1,0 +1,237 @@
+{
+  "scraped_at": "2026-12-10T15:33:46.217617+08:00",
+  "updated_at": "2026-12-10T15:33:46.217942+08:00",
+  "success": true,
+  "data_source_version": "0.4-mpob-daily",
+  "formula_status": "OFFICIAL",
+  "is_indicative": false,
+  "indicative_notice": null,
+  "cpo": {
+    "date": "2026-12-09",
+    "date_raw": "9 Dec 26",
+    "price_myr_per_tonne": 4148.0,
+    "source": "MPOC Daily Palm Oil Prices",
+    "source_url": "https://mpoc.org.my/daily-palm-oil-prices/",
+    "scraped_at": "2026-12-10T15:33:38.458664+08:00"
+  },
+  "ffb": {
+    "date": "2026-12-10",
+    "regions": [
+      {
+        "region": "North",
+        "date": "2026-12-10",
+        "price_1pct_oer": 42.49,
+        "avg_oer_pct": 19.44,
+        "source": "MPOB Daily FFB Reference Price (mill gate)",
+        "is_indicative": false
+      },
+      {
+        "region": "South",
+        "date": "2026-12-10",
+        "price_1pct_oer": 42.77,
+        "avg_oer_pct": 19.64,
+        "source": "MPOB Daily FFB Reference Price (mill gate)",
+        "is_indicative": false
+      },
+      {
+        "region": "Central",
+        "date": "2026-12-10",
+        "price_1pct_oer": 42.56,
+        "avg_oer_pct": 18.99,
+        "source": "MPOB Daily FFB Reference Price (mill gate)",
+        "is_indicative": false
+      },
+      {
+        "region": "East Coast",
+        "date": "2026-12-10",
+        "price_1pct_oer": 42.54,
+        "avg_oer_pct": 19.92,
+        "source": "MPOB Daily FFB Reference Price (mill gate)",
+        "is_indicative": false
+      },
+      {
+        "region": "Sabah",
+        "date": "2026-12-10",
+        "price_1pct_oer": 38.34,
+        "avg_oer_pct": 20.75,
+        "source": "MPOB Daily FFB Reference Price (mill gate)",
+        "is_indicative": false
+      },
+      {
+        "region": "Sarawak",
+        "date": "2026-12-10",
+        "price_1pct_oer": 38.36,
+        "avg_oer_pct": 19.84,
+        "source": "MPOB Daily FFB Reference Price (mill gate)",
+        "is_indicative": false,
+        "note": "Miri & Bintulu"
+      }
+    ],
+    "unit": "RM per tonne of FFB per 1% OER, at the mill gate",
+    "source": "MPOB Daily FFB Reference Price (mill gate)",
+    "source_url": "https://price.mpob.gov.my/pdf/daily/ffb/2026-12-10",
+    "mpob_last_update": "2026-12-10T12:00:00+08:00",
+    "is_indicative": false,
+    "scraped_at": "2026-12-10T15:33:46.216497+08:00"
+  },
+  "oer": {
+    "year": 2026,
+    "month": 11,
+    "oer_malaysia": 19.97,
+    "oer_peninsular": 19.69,
+    "oer_sabah": 20.75,
+    "oer_sarawak": 19.84,
+    "mill_count": 453,
+    "region_avg": {
+      "South": 19.64,
+      "North": 19.44,
+      "East Coast": 19.92,
+      "Central": 18.99,
+      "Sabah": 20.75,
+      "Sarawak": 19.84
+    },
+    "states": [
+      {
+        "state_code": "01",
+        "state_name": "Johor",
+        "region": "South",
+        "year": "2026",
+        "month": "11",
+        "oer_cpo": 19.6,
+        "oer_cpko": 46.71,
+        "cpo_proc_tonnes": 297335.72,
+        "ffb_proc_tonnes": 1517199.88
+      },
+      {
+        "state_code": "02",
+        "state_name": "Kedah",
+        "region": "North",
+        "year": "2026",
+        "month": "11",
+        "oer_cpo": 20.12,
+        "oer_cpko": 0.0,
+        "cpo_proc_tonnes": 17098.46,
+        "ffb_proc_tonnes": 84998.44
+      },
+      {
+        "state_code": "03",
+        "state_name": "Kelantan",
+        "region": "East Coast",
+        "year": "2026",
+        "month": "11",
+        "oer_cpo": 20.84,
+        "oer_cpko": 0.0,
+        "cpo_proc_tonnes": 44615.84,
+        "ffb_proc_tonnes": 214109.17
+      },
+      {
+        "state_code": "04",
+        "state_name": "Melaka",
+        "region": "South",
+        "year": "2026",
+        "month": "11",
+        "oer_cpo": 20.63,
+        "oer_cpko": 48.0,
+        "cpo_proc_tonnes": 5663.3,
+        "ffb_proc_tonnes": 27446.59
+      },
+      {
+        "state_code": "05",
+        "state_name": "Negeri Sembilan",
+        "region": "South",
+        "year": "2026",
+        "month": "11",
+        "oer_cpo": 19.72,
+        "oer_cpko": 44.0,
+        "cpo_proc_tonnes": 66466.89,
+        "ffb_proc_tonnes": 337008.75
+      },
+      {
+        "state_code": "06",
+        "state_name": "Pahang",
+        "region": "East Coast",
+        "year": "2026",
+        "month": "11",
+        "oer_cpo": 19.88,
+        "oer_cpko": 47.16,
+        "cpo_proc_tonnes": 338583.69,
+        "ffb_proc_tonnes": 1703546.38
+      },
+      {
+        "state_code": "07",
+        "state_name": "Perak",
+        "region": "North",
+        "year": "2026",
+        "month": "11",
+        "oer_cpo": 19.36,
+        "oer_cpko": 46.36,
+        "cpo_proc_tonnes": 143364.03,
+        "ffb_proc_tonnes": 740493.38
+      },
+      {
+        "state_code": "09",
+        "state_name": "Pulau Pinang",
+        "region": "North",
+        "year": "2026",
+        "month": "11",
+        "oer_cpo": 19.55,
+        "oer_cpko": 0.0,
+        "cpo_proc_tonnes": 7370.76,
+        "ffb_proc_tonnes": 37697.18
+      },
+      {
+        "state_code": "10",
+        "state_name": "Selangor",
+        "region": "Central",
+        "year": "2026",
+        "month": "11",
+        "oer_cpo": 18.99,
+        "oer_cpko": 46.17,
+        "cpo_proc_tonnes": 41045.7,
+        "ffb_proc_tonnes": 216160.44
+      },
+      {
+        "state_code": "11",
+        "state_name": "Terengganu",
+        "region": "East Coast",
+        "year": "2026",
+        "month": "11",
+        "oer_cpo": 19.4,
+        "oer_cpko": 0.0,
+        "cpo_proc_tonnes": 51920.19,
+        "ffb_proc_tonnes": 267570.09
+      },
+      {
+        "state_code": "13",
+        "state_name": "Sabah",
+        "region": "Sabah",
+        "year": "2026",
+        "month": "11",
+        "oer_cpo": 20.75,
+        "oer_cpko": 46.29,
+        "cpo_proc_tonnes": 444239.38,
+        "ffb_proc_tonnes": 2140642.75
+      },
+      {
+        "state_code": "14",
+        "state_name": "Sarawak",
+        "region": "Sarawak",
+        "year": "2026",
+        "month": "11",
+        "oer_cpo": 19.84,
+        "oer_cpko": 45.7,
+        "cpo_proc_tonnes": 421863.06,
+        "ffb_proc_tonnes": 2125953.25
+      }
+    ],
+    "source": "MPOB Prestasi Sawit (api/oer)",
+    "source_url": "https://prestasisawit.mpob.gov.my/api/oer",
+    "source_page_url": "https://prestasisawit.mpob.gov.my/en/oer",
+    "scraped_at": "2026-12-10T15:33:42.595857+08:00",
+    "in_app_since": "2026-12-10"
+  },
+  "fallback_used": false,
+  "legacy_bepi_attempted": true,
+  "legacy_bepi_success": false,
+  "warnings": []
+}
