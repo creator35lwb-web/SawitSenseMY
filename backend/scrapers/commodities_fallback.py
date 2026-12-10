@@ -65,5 +65,7 @@ def fetch_cpo_fallback(api_key: Optional[str] = None) -> Optional[dict]:
         }
 
     except requests.RequestException as e:
-        logger.error(f"Commodities-API fallback failed: {e}")
+        # The error's text holds the request URL, and with it the access key,
+        # so only its kind is logged. The run itself carries on.
+        logger.warning(f"Commodities-API fallback failed ({type(e).__name__})")
         return None

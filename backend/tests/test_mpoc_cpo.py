@@ -140,7 +140,8 @@ class TestScraperFlow:
         assert f"{len(page)} bytes, 0 tables" in errors[0]
         assert "a maintenance notice" in errors[0]
         # The page's own text never reaches the log.
-        assert "EVIL" not in errors[0] and "forged" not in errors[0]
+        assert "EVIL" not in errors[0]
+        assert "forged" not in errors[0]
 
     def test_mpocs_own_bot_check_is_named(self, caplog):
         # 23 Oct 2026: MPOC answered SS's machine with this page, while the

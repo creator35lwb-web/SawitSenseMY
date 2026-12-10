@@ -8,6 +8,9 @@ committed health.json (it failed whenever the last scrape was < 12h old).
 import json
 import logging
 from datetime import datetime, timezone, timedelta
+
+import requests
+
 from monitor import health_check
 from monitor.health_check import get_data_freshness
 
@@ -58,3 +61,20 @@ class TestReportFailure:
             state = health_check.report_failure("timeout")
         assert state["consecutive_failures"] == 1
         assert "FAKE" not in caplog.text
+
+
+class TestTelegramAlert:
+    def test_a_failed_send_never_puts_the_token_in_the_log(self, monkeypatch, caplog):
+        token = "123456:made-up-token"
+        monkeypatch.setenv("TELEGRAM_BOT_TOKEN", token)
+        monkeypatch.setenv("TELEGRAM_CHAT_ID", "42")
+
+        def refuse(url, **kwargs):
+            # requests names the URL in its errors, and Telegram's has the token in it.
+            raise requests.ConnectionError(f"Max retries exceeded with url: {url}")
+
+        monkeypatch.setattr(health_check.requests, "post", refuse)
+        with caplog.at_level(logging.WARNING, logger="monitor.health_check"):
+            assert health_check.send_telegram_alert("test") is False
+        assert "ConnectionError" in caplog.text
+        assert token not in caplog.text
