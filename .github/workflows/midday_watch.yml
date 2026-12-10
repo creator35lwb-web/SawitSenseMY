@@ -1,0 +1,56 @@
+# Midday price watch (D33, #61): MPOB's noon price on the live site by 16:00 MYT.
+#
+# GitHub starts scheduled runs late or not at all: from 14 Nov to 10 Dec 2026
+# it started 68 of the scraper's 320 slots, and MPOB's noon price was live by
+# 16:00 on 7 of 19 trading days. This watch needs only one start between late
+# morning and 16:00. It then checks every 10 minutes and dispatches the
+# scraper, which stays the only writer, as soon as MPOB has a newer price than
+# the site (backend/monitor/midday.py). A dispatched run starts at once.
+#
+# Author: SS (Claude Code), Dec 2026
+
+name: Midday price watch
+
+on:
+  schedule:
+    # Mon-Fri, every 30 minutes from 10:40 to 15:40 MYT (02:40-07:40 UTC).
+    # One start is enough: later ones wait their turn, then find the day done.
+    - cron: '40 2 * * 1-5'
+    - cron: '10,40 3-7 * * 1-5'
+  workflow_dispatch: # Manual trigger, or an outside timer later (#61)
+
+permissions:
+  contents: read  # check out the code, and read main's latest.json
+  actions: write  # see whether a scrape is running, and dispatch one
+
+concurrency:
+  group: midday-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    # A start at 10:40 MYT waits until 16:00 at the latest.
+    timeout-minutes: 330
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        # The same hash-locked, wheels-only set the scraper installs.
+        run: |
+          cd backend
+          pip install --require-hashes --only-binary :all: -r requirements.lock
+
+      - name: Watch for MPOB's price
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd backend
+          python -m monitor.midday

@@ -3,6 +3,7 @@
 Author: SS (Claude Code), Oct 2026
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -53,3 +54,35 @@ def test_a_repeat_failure_comments_on_the_open_alert(name):
 def test_an_alert_step_may_write_to_issues(name):
     workflow = (WORKFLOWS / f"{name}.yml").read_text(encoding="utf-8")
     assert "issues: write" in workflow
+
+
+MIDDAY = WORKFLOWS / "midday_watch.yml"
+
+
+def test_the_midday_watch_can_start_a_scrape_but_not_write():
+    # D33: the scraper stays the only writer (#61). The watch only reads and dispatches.
+    workflow = MIDDAY.read_text(encoding="utf-8")
+    permissions = workflow.split("permissions:", 1)[1].split("concurrency:", 1)[0]
+    assert "contents: read" in permissions
+    assert "actions: write" in permissions
+    assert "contents: write" not in workflow
+    assert "issues: write" not in workflow
+    # Its own group: a watch waiting for noon must never hold up a scrape.
+    assert "group: midday-watch" in workflow
+    assert "python -m monitor.midday" in workflow
+
+
+def test_the_midday_watch_starts_on_weekdays_from_10_40_to_15_40_myt():
+    crons = re.findall(r"cron: '([^']+)'", MIDDAY.read_text(encoding="utf-8"))
+    assert crons
+    for cron in crons:
+        minutes, hours, _, _, weekdays = cron.split()
+        assert weekdays == "1-5"
+        utc = [int(h) for h in re.split(r"[,-]", hours)]
+        assert 2 <= min(utc) and max(utc) <= 7  # 10:00-15:59 MYT
+
+
+def test_the_midday_watch_may_wait_until_16_00():
+    # A start at 10:40 MYT may wait 320 minutes; GitHub stops a job at 360.
+    timeout = int(re.search(r"timeout-minutes: (\d+)", MIDDAY.read_text(encoding="utf-8")).group(1))
+    assert 320 <= timeout <= 360
