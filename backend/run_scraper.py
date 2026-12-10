@@ -27,6 +27,9 @@ Patch:           SS (Claude Code), Nov 2026: a run that can't read MPOC still
                  publishes MPOB's prices, beside the last CPO price (K28)
 Patch:           SS (Claude Code), Nov 2026: MPOB's daily prices for each
                  region go into history.json (D26)
+Patch:           SS (Claude Code), Dec 2026: a CPO price kept from an
+                 earlier run fails the run only once MPOC has gone unread
+                 for 3 days (D34)
 """
 
 import logging
@@ -74,6 +77,12 @@ MAX_FFB_AGE_DAYS = 6
 FFB_TO_CPO_RANGE = (0.8, 1.2)
 # MPOB's footnote for its Sarawak column, which the app translates.
 SARAWAK_NOTE = "Miri & Bintulu"
+# A CPO price kept from an earlier run doesn't fail the run (D34): the app's
+# prices are MPOB's (D22), and the CPO price keeps its own date. From 14 Nov
+# to 10 Dec 2026 MPOC's bot check left it unread for 18 hours at most. Unread
+# for longer than this, MPOC's page may have changed for good, and the run
+# raises the alert.
+MAX_CPO_UNREAD = timedelta(days=3)
 
 
 def _empty_payload() -> dict:
@@ -245,30 +254,48 @@ def build_payload(cpo_obs, oer_snap, legacy_attempt, fallback_obs, previous_oer:
     payload["success"] = bool(payload["cpo"] or payload["ffb"] or payload["oer"])
     payload["legacy_bepi_success"] = bool(legacy_attempt)
     payload["warnings"] = _collect_warnings(cpo_obs, oer_snap, fallback_obs, previous_oer, ffb_obs, previous_ffb,
-                                            previous_cpo)
+                                            previous_cpo, now_iso=payload["scraped_at"])
     if ffb_obs is not None:
         cpo_price = (payload["cpo"] or {}).get("price_myr_per_tonne")
         payload["warnings"] += ffb_quality_warnings(ffb_obs, cpo_price, payload["scraped_at"][:10])
     return payload
 
 
-def _missing_cpo_warning(fallback_obs, previous_cpo: Optional[dict]) -> str:
-    """What happened to the CPO price on a run that couldn't read MPOC."""
+def cpo_unread_for(previous_cpo: dict, now_iso: str) -> Optional[timedelta]:
+    """How long ago MPOC's CPO price was last read (the kept block's
+    `scraped_at`), or None when that can't be told."""
+    try:
+        return datetime.fromisoformat(now_iso) - datetime.fromisoformat(previous_cpo["scraped_at"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _missing_cpo_warning(fallback_obs, previous_cpo: Optional[dict], now_iso: str = "") -> Optional[str]:
+    """The warning for a run that couldn't read MPOC, or None for a CPO price
+    kept from a run less than MAX_CPO_UNREAD ago (D34)."""
     if fallback_obs is not None:
         return "MPOC daily CPO price unavailable; Commodities-API fallback used"
-    if previous_cpo:
+    if not previous_cpo:
+        return "MPOC daily CPO price unavailable; no CPO price this run"
+    unread = cpo_unread_for(previous_cpo, now_iso)
+    if unread is None:
         return f"MPOC daily CPO price unavailable this run; kept the previous price ({previous_cpo.get('date')})"
-    return "MPOC daily CPO price unavailable; no CPO price this run"
+    if unread > MAX_CPO_UNREAD:
+        return (f"MPOC daily CPO price not read for {unread.days} days, since {previous_cpo['scraped_at'][:10]}; "
+                f"kept the previous price ({previous_cpo.get('date')}). Check scrapers/mpoc_cpo.py")
+    return None
 
 
 def _collect_warnings(cpo_obs, oer_snap, fallback_obs, previous_oer: Optional[dict] = None,
                       ffb_obs=None, previous_ffb: Optional[dict] = None,
-                      previous_cpo: Optional[dict] = None) -> list:
+                      previous_cpo: Optional[dict] = None, now_iso: str = "") -> list:
     """Data-quality problems for this run. The data is still published; the
     scraper workflow turns a non-empty list into an alert issue."""
     warnings = []
     if cpo_obs is None:
-        warnings.append(_missing_cpo_warning(fallback_obs, previous_cpo))
+        missing_cpo = _missing_cpo_warning(fallback_obs, previous_cpo, now_iso)
+        if missing_cpo:
+            warnings.append(missing_cpo)
     if oer_snap is not None:
         warnings.extend(oer_snap.warnings)
     elif previous_oer:
@@ -314,8 +341,9 @@ def decide_payload(cpo_obs, oer_snap, legacy_attempt, fallback_obs, previous: Op
       honestly, instead of the site losing its prices until the next good run.
     - No CPO price this run (MPOC and the fallback both failed), but MPOB's
       prices were read: publish them, and carry the previous `cpo` block
-      forward, marked `carried_forward`, with a warning. The app's prices
-      are MPOB's (D22), so MPOC must not hold them back (K28).
+      forward, marked `carried_forward`. The app's prices are MPOB's (D22),
+      so MPOC must not hold them back (K28). That alone is no warning; it
+      becomes one when MPOC hasn't been read for MAX_CPO_UNREAD (D34).
     - OER missing this run: carry the previous `oer` block forward, marked
       `carried_forward`, with a warning.
     - MPOB's daily FFB price missing this run, or older than the one shown:
@@ -430,6 +458,11 @@ def main() -> int:
 
     for warning in payload["warnings"]:
         logger.warning(f"Data-quality warning: {warning}")
+    if (payload.get("cpo") or {}).get("carried_forward"):
+        logger.warning(
+            "MPOC's CPO price couldn't be read this run; the last one is kept with its date (K28). "
+            f"No alert unless MPOC stays unread for more than {MAX_CPO_UNREAD.days} days (D34)."
+        )
 
     written = write_price_data(payload, ffb_days=ffb_history_days(ffb_obs, read_ffb_history()))
     if not written:

@@ -3,6 +3,7 @@
 Author: SS (Claude Code), Sep 2026
 """
 
+import datetime as dt
 import json
 
 import pytest
@@ -119,8 +120,23 @@ def test_a_day_read_again_replaces_the_earlier_copy(tmp_path, monkeypatch):
 def test_mpobs_history_keeps_only_the_most_recent_days(tmp_path, monkeypatch):
     monkeypatch.setattr(json_writer, "JSON_DIR", tmp_path)
     days = [{"date": f"2026-10-{day:02d}", "prices": {"North": 40.0 + day}} for day in range(1, 11)]
-    json_writer.write_history(max_entries=3, ffb_days=days)
+    json_writer.write_history(ffb_days=days, max_ffb_entries=3)
     assert [d["date"] for d in _history(tmp_path)["ffb_days"]] == ["2026-10-08", "2026-10-09", "2026-10-10"]
+
+
+def test_a_year_of_mpobs_prices_is_kept_beside_60_days_of_cpo(tmp_path, monkeypatch):
+    # D35: My Sales sets each sale against MPOB's price for its day, so a sale
+    # entered months later still needs that day in the history.
+    monkeypatch.setattr(json_writer, "JSON_DIR", tmp_path)
+    first = dt.date(2025, 9, 1)
+    for n in range(70):
+        _write_day(tmp_path, (first + dt.timedelta(days=n)).isoformat(), 4000.0 + n)
+    days = [{"date": (first + dt.timedelta(days=n)).isoformat(), "prices": {"North": 40.0}} for n in range(300)]
+    json_writer.write_history(ffb_days=days)
+    history = _history(tmp_path)
+    assert len(history["days"]) == 60
+    assert len(history["ffb_days"]) == 260
+    assert history["ffb_days"][-1]["date"] == days[-1]["date"]
 
 
 def test_the_cpo_history_is_unchanged_beside_mpobs(tmp_path, monkeypatch):

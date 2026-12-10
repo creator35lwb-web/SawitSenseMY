@@ -98,11 +98,17 @@ jobs:
         # don't reconcile with MPOB's totals, or a missing source) in
         # latest.json's `warnings`. The data is already published with safe
         # fallbacks; failing here only raises the alert issue below.
+        # A CPO price kept because MPOC couldn't be read is not a warning
+        # until MPOC has gone unread for 3 days (D34); until then it is
+        # noted on the run, which still passes.
         run: |
           python - <<'EOF'
           import json, sys
           with open("backend/data/latest.json", encoding="utf-8") as f:
-              warnings = json.load(f).get("warnings") or []
+              data = json.load(f)
+          warnings = data.get("warnings") or []
+          if (data.get("cpo") or {}).get("carried_forward"):
+              print("::warning::MPOC's CPO price couldn't be read this run; the last one is kept with its date (D34).")
           for w in warnings:
               print(f"::error::{w}")
           sys.exit(1 if warnings else 0)

@@ -3,12 +3,48 @@
 Author: SS (Claude Code), Oct 2026
 """
 
+import json
 import re
+import runpy
+import textwrap
 from pathlib import Path
 
 import pytest
 
 WORKFLOWS = Path(__file__).parent.parent.parent / ".github" / "workflows"
+
+
+def _run_quality_check(tmp_path, monkeypatch, latest: dict) -> int:
+    """Run the scraper workflow's own data-quality step against `latest`. Returns its exit code."""
+    workflow = (WORKFLOWS / "scraper_cron.yml").read_text(encoding="utf-8")
+    script = textwrap.dedent(workflow.split("python - <<'EOF'\n", 1)[1].split("\n          EOF", 1)[0])
+    (tmp_path / "check.py").write_text(script, encoding="utf-8")
+    data = tmp_path / "backend" / "data"
+    data.mkdir(parents=True)
+    (data / "latest.json").write_text(json.dumps(latest), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(SystemExit) as stop:
+        runpy.run_path(str(tmp_path / "check.py"))
+    return stop.value.code
+
+
+def test_a_kept_cpo_price_alone_is_noted_and_the_run_passes(tmp_path, monkeypatch, capsys):
+    # D34: MPOC's bot check failed 8 runs from 14 Nov to 10 Dec 2026, though
+    # each published MPOB's prices.
+    latest = {"cpo": {"date": "2026-12-07", "carried_forward": True}, "warnings": []}
+    assert _run_quality_check(tmp_path, monkeypatch, latest) == 0
+    assert "::warning::MPOC's CPO price couldn't be read this run" in capsys.readouterr().out
+
+
+def test_a_warning_fails_the_run_so_the_alert_is_raised(tmp_path, monkeypatch, capsys):
+    warning = "MPOB daily FFB reference price unavailable this run; kept the previous prices (2026-12-09)"
+    assert _run_quality_check(tmp_path, monkeypatch, {"cpo": {"date": "2026-12-09"}, "warnings": [warning]}) == 1
+    assert f"::error::{warning}" in capsys.readouterr().out
+
+
+def test_a_clean_run_passes_without_a_note(tmp_path, monkeypatch, capsys):
+    assert _run_quality_check(tmp_path, monkeypatch, {"cpo": {"date": "2026-12-09"}, "warnings": []}) == 0
+    assert capsys.readouterr().out == ""
 
 
 def test_scraper_alert_also_fires_when_a_run_runs_out_of_time():

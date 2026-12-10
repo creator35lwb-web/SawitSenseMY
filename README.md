@@ -118,7 +118,7 @@ Every figure SawitSense shows can be checked against a public page, or recalcula
 | CPO settlement price | [MPOC Daily Palm Oil Prices](https://mpoc.org.my/daily-palm-oil-prices/) lists the same price for the same date |
 | Regional OER | [MPOB Prestasi Sawit, OER Performance](https://prestasisawit.mpob.gov.my/en/oer). Choose the month shown in the app |
 | Price per 1% OER, by region | [MPOB's daily FFB reference price summary](https://price.mpob.gov.my/pdf/daily/ffb/2026-10-23) lists the same price for the same day; the app links to the current month's |
-| Every price we've published | [backend/data/](backend/data/): open data, one JSON file per day, plus `history.json`: a 60-day index of the CPO price, and MPOB's price for each region on each trading day (`ffb_days`) |
+| Every price we've published | [backend/data/](backend/data/): open data, one JSON file per day, plus `history.json`: a 60-day index of the CPO price, and MPOB's price for each region on each of the last 260 trading days, about a year (`ffb_days`) |
 
 In the app, tap **Where do these prices come from?** for MPOB's PDF and each region's average OER. MPOB's price is at the mill gate; dealers usually pay less, for transport and their margin.
 
