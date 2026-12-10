@@ -99,6 +99,33 @@ class Record:
     outcome: str = ""
 
 
+def _record_check(rec: Record, c: Check, t: datetime) -> str:
+    """Count the check, note the first one at which MPOB's PDF had today's
+    price, and log it. Returns the next step (see decide)."""
+    rec.checks += 1
+    rec.mpob_failures += c.mpob_status == "unreachable"
+    if c.mpob == rec.day and rec.mpob_seen is None:
+        rec.mpob_seen, rec.mpob_update = t, c.mpob_update
+    step = decide(rec.day, c)
+    logger.info(f"{t:%H:%M} MYT: live {c.live}, main {c.main}, scraper {'busy' if c.busy else 'idle'}, "
+                f"MPOB {c.mpob} ({c.mpob_status}) -> {step}")
+    return step
+
+
+def _act(step: str, rec: Record, dispatch: Callable[[], bool], t: datetime) -> timedelta:
+    """Dispatch the scraper if the step calls for it. Returns the wait before the next look."""
+    if step == "dispatch":
+        if len(rec.dispatched) >= MAX_DISPATCHES:
+            logger.warning(f"The scraper was dispatched {MAX_DISPATCHES} times; not again today.")
+        elif dispatch():
+            rec.dispatched.append(t)
+            return AFTER_DISPATCH
+        else:
+            rec.dispatch_failed = True
+    # While a scrape or a deploy is under way, look again sooner.
+    return AFTER_DISPATCH if step in ("scraping", "deploying") else INTERVAL
+
+
 def watch(look: Callable[[date], Check], dispatch: Callable[[], bool],
           now: Callable[[], datetime], sleep: Callable[[float], None]) -> Record:
     """Check, act and wait until today's price is live, the day has none, or 16:00 passes."""
@@ -110,30 +137,13 @@ def watch(look: Callable[[date], Check], dispatch: Callable[[], bool],
     rec.watching = start < deadline and today.weekday() < 5
     while True:
         t = now()
-        c = look(today)
-        rec.checks += 1
-        rec.mpob_failures += c.mpob_status == "unreachable"
-        if c.mpob == rec.day and rec.mpob_seen is None:
-            rec.mpob_seen, rec.mpob_update = t, c.mpob_update
-        step = decide(rec.day, c)
-        logger.info(f"{t:%H:%M} MYT: live {c.live}, main {c.main}, scraper {'busy' if c.busy else 'idle'}, "
-                    f"MPOB {c.mpob} ({c.mpob_status}) -> {step}")
+        step = _record_check(rec, look(today), t)
         if step == "live":
-            rec.live_at, rec.outcome = t, "live"
+            rec.live_at = t
+        if step in ("live", "holiday"):
+            rec.outcome = step
             return rec
-        if step == "holiday":
-            rec.outcome = "holiday"
-            return rec
-        # While a scrape or a deploy is under way, look again sooner.
-        wait = AFTER_DISPATCH if step in ("scraping", "deploying") else INTERVAL
-        if step == "dispatch":
-            if len(rec.dispatched) >= MAX_DISPATCHES:
-                logger.warning(f"The scraper was dispatched {MAX_DISPATCHES} times; not again today.")
-            elif dispatch():
-                rec.dispatched.append(t)
-                wait = AFTER_DISPATCH
-            else:
-                rec.dispatch_failed = True
+        wait = _act(step, rec, dispatch, t)
         if not rec.watching or t >= deadline:
             rec.outcome = "not-published" if step == "waiting" else step
             return rec
@@ -192,12 +202,14 @@ def mpob_state(scraper: MPOBFFBScraper, today: date):
     try:
         prices = parse_ffb_pdf(pdf, today.year, today.month, url)
         holiday = day_without_prices(pdf, today)
-    except FFBParseError as e:
-        logger.error(f"MPOB's PDF couldn't be read: {e}")
+    except FFBParseError:
+        logger.exception("MPOB's PDF couldn't be read")
         return None, "unreachable", None
+    status = "no-prices-today" if holiday else "not-yet"
     if prices is None:
-        return None, "no-prices-today" if holiday else "not-yet", None
-    status = "ok" if prices.date_iso == today.isoformat() else "no-prices-today" if holiday else "not-yet"
+        return None, status, None
+    if prices.date_iso == today.isoformat():
+        status = "ok"
     return prices.date_iso, status, prices.last_update
 
 

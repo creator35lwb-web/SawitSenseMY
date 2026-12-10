@@ -189,13 +189,15 @@ class TestADay:
     def test_after_16_00_it_checks_once(self):
         day = FakeDay(at(17, 30), published=at(12, 0))
         rec = day.run()
-        assert rec.checks == 1 and not rec.watching
+        assert rec.checks == 1
+        assert not rec.watching
         assert rec.dispatched == [at(17, 30)]
         assert "single check" in summary(rec)
 
     def test_at_a_weekend_it_checks_once(self):
         rec = FakeDay(at(12, 10, day=12)).run()  # a Saturday
-        assert rec.checks == 1 and not rec.watching
+        assert rec.checks == 1
+        assert not rec.watching
 
 
 class TestReadingMpob:

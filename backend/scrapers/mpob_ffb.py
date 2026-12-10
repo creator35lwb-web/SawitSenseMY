@@ -167,6 +167,19 @@ def _check_cell(cell: str, day: int) -> Optional[float]:
     return value
 
 
+def _row_date(row: list, year: int, month: int, last_day: int) -> str:
+    """The ISO date of a day row. Raises FFBParseError when the row has the
+    wrong number of cells, isn't a day of the month, or comes out of order."""
+    day = int(row[0])
+    try:
+        day_iso = date(year, month, day).isoformat()
+    except ValueError:
+        day_iso = None
+    if len(row) != 1 + len(COLUMNS) or day <= last_day or day_iso is None:
+        raise FFBParseError(f"an unexpected row for day {row[0]}")
+    return day_iso
+
+
 def _last_update(rows: list) -> Optional[str]:
     for row in rows:
         m = _LAST_UPDATE.search(" ".join(row))
@@ -198,14 +211,8 @@ def parse_ffb_pdf(pdf: bytes, year: int, month: int, source_url: str) -> Optiona
     rows = pdf_rows(pdf)
     prices, dates, days, last_day = {}, {}, [], 0
     for row in _table(rows, year, month):
-        day = int(row[0])
-        try:
-            day_iso = date(year, month, day).isoformat()
-        except ValueError:
-            day_iso = None
-        if len(row) != 1 + len(COLUMNS) or day <= last_day or day_iso is None:
-            raise FFBParseError(f"an unexpected row for day {row[0]}")
-        last_day = day
+        day_iso = _row_date(row, year, month, last_day)
+        day = last_day = int(row[0])
         priced = {}
         for (_, region), cell in zip(COLUMNS, row[1:]):
             value = _check_cell(cell, day)

@@ -64,7 +64,9 @@ def send_telegram_alert(message: str) -> bool:
         logger.info("Telegram alert sent")
         return True
     except requests.RequestException as e:
-        logger.error(f"Telegram alert failed: {e}")
+        # The error's text holds the request URL, and with it the bot token,
+        # so only its kind is logged. The run itself carries on.
+        logger.warning(f"Telegram alert failed ({type(e).__name__})")
         return False
 
 

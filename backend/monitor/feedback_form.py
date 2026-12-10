@@ -47,7 +47,9 @@ def expected_from_app(links_src: str, feedback_src: str) -> dict:
     enum = re.search(r"enum FeedbackTopic \{(.*?);", feedback_src, re.S)
     if not enum:
         raise ValueError("enum FeedbackTopic not found in feedback_link.dart")
-    options = re.findall(r"\w+\('([^']+)'\)", enum.group(1))
+    # Each value is name('option'). Matching from "('" alone keeps the search
+    # linear: a leading \w+ would be tried again from inside every name.
+    options = re.findall(r"\('([^']+)'\)", enum.group(1))
     if not options:
         raise ValueError("FeedbackTopic has no options")
     return {
