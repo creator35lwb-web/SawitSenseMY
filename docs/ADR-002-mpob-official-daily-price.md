@@ -91,5 +91,6 @@ Top-level fields are `formula_status: "OFFICIAL"`, `is_indicative: false`, `indi
 ### Negative / accepted risk
 - **MPOB may move or change the PDF**, as it did BEPI in May 2026. The parser rejects what it doesn't recognise, the last prices stay up with their date, and every failed read raises an alert issue.
 - **Reuse terms.** The PDF isn't linked from MPOB's home page, and MPOB's site states no reuse terms (© MPOB). SawitSense credits MPOB and links to the PDF wherever the prices appear. Alton may tell MPOB, or ask first; the PDF lists staff to contact.
-- **A run still needs a CPO price to publish (K7).** If MPOC fails, MPOB's new prices wait for the next run with a CPO price.
+- **MPOC no longer holds MPOB's prices back (K28, since 12 Nov 2026).** Until then a run needed a CPO price to publish (K7), so MPOC's bot checks delayed MPOB's prices. Now a run that can't read MPOC publishes MPOB's prices beside the last CPO price and its date, and still raises its alert.
+- **When MPOB's price reaches the site depends on GitHub's scheduler.** From 14 Nov to 10 Dec 2026 GitHub started 68 of the scraper's 320 scheduled slots, and MPOB's noon price was live by 16:00 on 7 of 19 trading days. A midday watch (D33) dispatches the scraper as soon as MPOB publishes, and dispatched runs start at once. If that isn't enough, an outside timer is the next step (#61).
 - **The verdict compares a dealer's price with the mill-gate price.** A dealer's usually sits lower by transport and margin, so a small gap is normal; the app says so beside the result.

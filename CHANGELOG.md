@@ -7,6 +7,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ---
 
+## [Unreleased]
+
+### Changed
+- **MPOB's noon price reaches the site sooner** (D33, #61). GitHub started only 68 of the scraper's 320 scheduled slots from 14 Nov to 10 Dec 2026, so MPOB's noon price was live by 16:00 on 7 of 19 trading days, though the first run after noon always found it. A new midday watch (`.github/workflows/midday_watch.yml`) needs only one start between 10:40 and 15:40 MYT on a weekday. It then checks every 10 minutes and dispatches the scraper as soon as MPOB's PDF has a newer price than the site. A dispatched run starts at once. The scraper stays the only writer; the watch only reads and dispatches.
+
 ## [0.8.0] - 2026-11-13
 
 ### Added
