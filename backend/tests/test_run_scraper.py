@@ -239,13 +239,40 @@ class TestKeepLastGoodData:
         assert "carried_forward" not in payload["ffb"]
         assert payload["formula_status"] == "OFFICIAL"
 
-    def test_a_missing_cpo_price_is_carried_forward_and_flagged(self):
+    def test_a_missing_cpo_price_is_carried_forward(self):
         payload = decide_payload(None, TestBuildPayload()._make_oer(), False, None, self.PREVIOUS,
                                  ffb_obs=_make_ffb())
         assert payload["cpo"]["carried_forward"] is True
         assert payload["cpo"]["date"] == "2026-09-28"
         assert payload["cpo"]["price_myr_per_tonne"] == pytest.approx(4664.0)
         assert payload["fallback_used"] is False
+
+    def _read_hours_ago(self, hours: float) -> dict:
+        """PREVIOUS, with MPOC's CPO price last read `hours` ago."""
+        read_at = (datetime.now(MYT) - timedelta(hours=hours)).isoformat()
+        return {**self.PREVIOUS, "cpo": {**self.PREVIOUS["cpo"], "scraped_at": read_at}}
+
+    def test_a_cpo_price_read_hours_ago_is_kept_without_a_warning(self):
+        # D34: from 14 Nov to 10 Dec 2026 MPOC's bot check left the CPO price
+        # unread for 18 hours at most, and failed 8 runs that had published
+        # MPOB's prices.
+        payload = decide_payload(None, TestBuildPayload()._make_oer(), False, None, self._read_hours_ago(18),
+                                 ffb_obs=_make_ffb())
+        assert payload["cpo"]["carried_forward"] is True
+        assert payload["warnings"] == []
+
+    def test_a_cpo_price_unread_for_more_than_3_days_is_flagged(self):
+        # MPOC's page may have changed for good: the alert asks for a look.
+        payload = decide_payload(None, TestBuildPayload()._make_oer(), False, None, self._read_hours_ago(73),
+                                 ffb_obs=_make_ffb())
+        (warning,) = payload["warnings"]
+        assert "not read for 3 days" in warning
+        assert "kept the previous price (2026-09-28)" in warning
+
+    def test_a_cpo_price_last_read_at_an_unknown_time_is_flagged(self):
+        # PREVIOUS's cpo block has no scraped_at, so how long MPOC has gone unread can't be told.
+        payload = decide_payload(None, TestBuildPayload()._make_oer(), False, None, self.PREVIOUS,
+                                 ffb_obs=_make_ffb())
         assert any("kept the previous price (2026-09-28)" in w for w in payload["warnings"])
 
     def test_a_missing_cpo_price_without_history_publishes_mpobs_prices_alone(self):
@@ -418,7 +445,7 @@ class TestTimeLimit:
 
 
 class TestMainKeepsLastSnapshot:
-    def test_a_run_that_cannot_read_mpoc_still_publishes_mpobs_prices(self, monkeypatch):
+    def test_a_run_that_cannot_read_mpoc_still_publishes_mpobs_prices(self, monkeypatch, caplog):
         import run_scraper
         from types import SimpleNamespace
 
@@ -430,7 +457,7 @@ class TestMainKeepsLastSnapshot:
         monkeypatch.setattr(run_scraper, "MPOBOERScraper", lambda: SimpleNamespace(scrape=maker._make_oer))
         monkeypatch.setattr(run_scraper, "MPOBFFBScraper", lambda: SimpleNamespace(scrape=_make_ffb))
         monkeypatch.setattr(run_scraper, "fetch_cpo_fallback", lambda: None)
-        monkeypatch.setattr(run_scraper, "read_latest", lambda: TestKeepLastGoodData.PREVIOUS)
+        monkeypatch.setattr(run_scraper, "read_latest", lambda: TestKeepLastGoodData()._read_hours_ago(9))
         monkeypatch.setattr(run_scraper, "write_price_data",
                             lambda payload, ffb_days=None: writes.append(payload) or True)
         monkeypatch.setattr(run_scraper, "read_ffb_history", lambda: {})
@@ -442,8 +469,9 @@ class TestMainKeepsLastSnapshot:
         (payload,) = writes
         assert payload["ffb"]["date"] == _make_ffb().date_iso
         assert payload["cpo"]["date"] == "2026-09-28"
-        # The warning makes the workflow raise its alert, so MPOC's trouble is still reported.
-        assert len(payload["warnings"]) == 1
+        # MPOC was read 9 hours ago: noted in the log, not an alert (D34).
+        assert payload["warnings"] == []
+        assert "MPOC's CPO price couldn't be read this run" in caplog.text
 
     def test_run_without_cpo_or_mpob_prices_writes_nothing_and_fails(self, monkeypatch):
         import run_scraper

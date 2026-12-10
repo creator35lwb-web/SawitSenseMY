@@ -11,6 +11,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 - **MPOB's noon price reaches the site sooner** (D33, #61). GitHub started only 68 of the scraper's 320 scheduled slots from 14 Nov to 10 Dec 2026, so MPOB's noon price was live by 16:00 on 7 of 19 trading days, though the first run after noon always found it. A new midday watch (`.github/workflows/midday_watch.yml`) needs only one start between 10:40 and 15:40 MYT on a weekday. It then checks every 10 minutes and dispatches the scraper as soon as MPOB's PDF has a newer price than the site. A dispatched run starts at once. The scraper stays the only writer; the watch only reads and dispatches.
+- **MPOC's bot check no longer raises the scraper alert** (D34). Since K28 a run that can't read MPOC still publishes MPOB's prices and keeps the last CPO price with its date. From 14 Nov to 10 Dec 2026 that still failed 8 runs and kept the alert issue open for four weeks, though MPOC was never unread for more than 18 hours. Now such a run passes, with a note on the run. If MPOC goes unread for more than 3 days, its page may have changed for good, so the alert is raised. Anything that stops MPOB's prices still raises it at once.
+- **A year of MPOB's prices for My Sales** (D35). `history.json` now keeps MPOB's prices for the last 260 trading days instead of 60. A sale entered or imported months later can then still be set against its own day's price. The CPO history stays at 60 days, and the History tab still shows the last 30. At a full year the file is about 60 KB, about 6 KB as sent.
 
 ## [0.8.0] - 2026-11-13
 

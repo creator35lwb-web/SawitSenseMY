@@ -12,6 +12,7 @@ Patch: SS (Claude Code), Sep 2026 — history.json, so the History tab makes one
 request instead of one per day (30 requests on a rural connection).
 Patch: SS (Claude Code), Nov 2026 — history.json also keeps MPOB's daily price
 per 1% OER for each region (D26).
+Patch: SS (Claude Code), Dec 2026 — a year of MPOB's prices, for My Sales (D35).
 """
 
 import json
@@ -26,8 +27,12 @@ MYT = timezone(timedelta(hours=8))
 JSON_DIR = Path(__file__).parent.parent / "data"
 LATEST_FILE = "latest.json"
 HISTORY_FILE = "history.json"
-# Entries kept in history.json; the History tab shows the last 30 days.
+# Days of CPO prices kept in history.json; the History tab shows the last 30.
 HISTORY_ENTRIES = 60
+# Trading days of MPOB's prices kept in history.json: about a year, so My Sales
+# can still compare a sale entered or imported months later (D35). The
+# History tab still shows the last 30 days.
+FFB_HISTORY_ENTRIES = 260
 
 
 def read_latest() -> Optional[dict]:
@@ -83,14 +88,17 @@ def read_ffb_history() -> dict:
     return days
 
 
-def write_history(max_entries: int = HISTORY_ENTRIES, ffb_days: Optional[list] = None) -> bool:
+def write_history(max_entries: int = HISTORY_ENTRIES, ffb_days: Optional[list] = None,
+                  max_ffb_entries: int = FFB_HISTORY_ENTRIES) -> bool:
     """Write history.json, oldest first, so the History tab needs one small request.
 
-    - `days`: the daily CPO prices, from the prices_*.json files.
-    - `ffb_days`: MPOB's daily price per 1% OER for each region (D26). The
-      days already in the file are kept, and `ffb_days` (this run's read of
-      MPOB's summary) are added. A day read again replaces the earlier copy,
-      so a price MPOB adds or corrects later is picked up.
+    - `days`: the daily CPO prices, from the prices_*.json files; the newest
+      `max_entries`.
+    - `ffb_days`: MPOB's daily price per 1% OER for each region (D26); the
+      newest `max_ffb_entries` trading days (D35). The days already in the
+      file are kept, and `ffb_days` (this run's read of MPOB's summary) are
+      added. A day read again replaces the earlier copy, so a price MPOB adds
+      or corrects later is picked up.
     """
     days = {}
     for path in JSON_DIR.glob("prices_*.json"):
@@ -105,7 +113,7 @@ def write_history(max_entries: int = HISTORY_ENTRIES, ffb_days: Optional[list] =
     ffb = read_ffb_history()
     for day in ffb_days or []:
         ffb[day["date"]] = day["prices"]
-    ffb_entries = [{"date": d, "prices": ffb[d]} for d in sorted(ffb)][-max_entries:]
+    ffb_entries = [{"date": d, "prices": ffb[d]} for d in sorted(ffb)][-max_ffb_entries:]
 
     return write_to_json(
         {
