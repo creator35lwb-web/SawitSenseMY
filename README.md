@@ -94,7 +94,8 @@ Example: If the rate is RM 42.77/1% OER and your OER is 18%:
 
 ```
 MPOB daily FFB reference price (PDF)  +  MPOC daily CPO price  +  MPOB monthly OER by state
-    -> scraper, every 2 hours (GitHub Actions)
+    -> scraper, every 2 hours (GitHub Actions); on weekdays a midday watch
+       starts it as soon as MPOB publishes the day's price (D33)
     -> MPOB's price per 1% OER for each region, as MPOB publishes it (ADR-002)
          |
     backend/data/*.json committed to main
@@ -163,7 +164,7 @@ SawitSenseMY/
 +-- backend/               # Python data pipeline
 |   +-- scrapers/          # MPOC CPO, MPOB OER, legacy MPOB BEPI + core formula
 |   +-- writer/            # JSON writer
-|   +-- monitor/           # Health check + watchdogs: live site, feedback form, vulnerabilities
+|   +-- monitor/           # Health check + watchdogs: live site, feedback form, vulnerabilities; midday watch
 |   +-- data/              # Published price snapshots (written by the scraper)
 |   +-- tests/             # Unit tests
 |   +-- run_scraper.py     # Pipeline orchestrator

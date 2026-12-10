@@ -232,6 +232,18 @@ def parse_ffb_pdf(pdf: bytes, year: int, month: int, source_url: str) -> Optiona
     )
 
 
+def day_without_prices(pdf: bytes, day: date) -> bool:
+    """True when MPOB's summary marks `day` NT or PH in every region, so no
+    price will come that day. False when the day has a price in any region,
+    or has no row yet. Raises FFBParseError as parse_ffb_pdf does."""
+    if not pdf.startswith(b"%PDF"):
+        raise FFBParseError("the answer isn't a PDF")
+    for row in _table(pdf_rows(pdf), day.year, day.month):
+        if int(row[0]) == day.day:
+            return len(row) == 1 + len(COLUMNS) and all(cell in NO_PRICE for cell in row[1:])
+    return False
+
+
 # MPOB's first trading day of a month comes within a few days of the 1st.
 # Until then MPOB has no prices for the month, and last month's last prices
 # are the latest. Later in a month, a month without prices is an error.

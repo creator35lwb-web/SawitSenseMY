@@ -40,11 +40,12 @@ On every pull request, CI (`.github/workflows/ci.yml`) runs all of the above plu
 - `backend/scrapers/mpob_bepi.py`: core formula plus the legacy MPOB BEPI scraper. This is the math layer; don't refactor it.
 - `backend/writer/json_writer.py`: writes the JSON snapshots the app reads
 - `frontend/lib/models/sale.dart`, `frontend/lib/services/journal_codec.dart`, `frontend/lib/services/journal_device_web.dart`: the sales journal's sums, its stored and exported forms, and the only code that touches the browser's storage and files for it
-- `backend/monitor/`: scraper health check, live-site freshness watchdog, feedback form watchdog, and vulnerability check
+- `backend/monitor/`: scraper health check, live-site freshness watchdog, feedback form watchdog, vulnerability check, and the midday price watch
 - `.github/workflows/scraper_cron.yml`: scrapes every 2 hours, every day (D13), then dispatches the deploy
 - `.github/workflows/deploy_web.yml`: builds and deploys the Flutter web app
 - `.github/workflows/freshness_watchdog.yml`: raises an alert when the live site falls behind `main`
 - `.github/workflows/feedback_watchdog.yml`: daily check that the feedback form is open and still matches the app; it never submits
+- `.github/workflows/midday_watch.yml`: on weekdays from late morning to 16:00 MYT, waits for MPOB's noon update and dispatches the scraper as soon as MPOB has a newer price than the site (D33), because GitHub drops most scheduled runs. It never writes data; the scraper stays the only writer
 - `.github/workflows/vulnerability_watchdog.yml`: weekly check of every Python package pinned in `backend/requirements.lock` against the OSV database (D19), since Dependabot can't read that file
 
 ## Languages
