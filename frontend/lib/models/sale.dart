@@ -175,7 +175,7 @@ class Sale {
 
 double? _number(Object? value) {
   if (value is num) return value.toDouble();
-  // A spreadsheet set to another locale may write 5,08 for 5.08.
+  // A spreadsheet set to another locale may write 4,86 for 4.86.
   if (value is String) {
     return double.tryParse(value.trim().replaceAll(',', '.'));
   }

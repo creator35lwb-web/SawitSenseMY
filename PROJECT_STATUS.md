@@ -87,7 +87,7 @@
   - No open issues or PRs, 0 Dependabot alerts.
 - **Feedback, checked at Alton's request** (13 Nov). The response sheet holds two responses, of 16 Oct and 23 Oct, which became D18 and D23. None has arrived since, so none yet for v0.4.2 to v0.7.0.
 - **v0.7.0's journal, used in the preview build before merging** (13 Nov). SS served the PR's `web-preview` build at 360 px and drove it as a reader would.
-  - **Adding a sale:** North, 5.08 t, RM 790, RM 23 transport, 18.25% on the receipt, dealer A. The card showed "5.08 t × RM 767 = RM 3,896.36", "Pays for 17.4% OER (MPOB 44.10 on 13 Nov)" and "RM 37.83 (4.7%) below the mill-gate value at 18.25% OER".
+  - **Adding a sale:** a test sale in the North with made-up figures, transport taken off and an OER on the receipt, dealer A. The card showed the weight times the price kept, the OER the price paid for at MPOB's price that day (44.10 on 13 Nov), and the gap to the mill-gate value at the receipt's OER.
   - **Kept on the phone:** the browser's storage held two keys, `sawitsense.language` and `sawitsense.journal`, the second as the JSON text the README describes. After a page reload the sale was still there.
   - **Nothing sent:** over the whole session the page made GET requests only: the app's own files, and `latest.json` and `history.json`.
   - **Export:** the browser saved `sawitsense-sales-2026-11-13.csv` with a header row and one row per sale, oldest first.
