@@ -1,5 +1,6 @@
-# Pull request checks: backend tests + lint, frontend analyze + tests, and a
-# credential scan (the repo is public and is the project's source of truth).
+# Pull request checks: backend tests + lint, frontend analyze + tests, the
+# outside timer's tests, and a credential scan (the repo is public and is the
+# project's source of truth).
 #
 # Author: SS (Claude Code), Sep 2026
 
@@ -79,6 +80,22 @@ jobs:
           name: web-preview
           path: frontend/build/web
           retention-days: 3
+
+  timer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      # The outside timer (D37) is a Cloudflare Worker. It uses only what
+      # Cloudflare's runtime and Node share (fetch, WebCrypto): no packages.
+      - name: Test the outside timer
+        run: node --test timer/worker.test.mjs
 
   secret-scan:
     runs-on: ubuntu-24.04

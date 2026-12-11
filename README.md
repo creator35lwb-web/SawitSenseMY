@@ -82,6 +82,7 @@ Example: If the rate is RM 42.77/1% OER and your OER is 18%:
 | Frontend | Flutter Web | Cross-platform, mobile-responsive |
 | State Management | Riverpod | Scalable upgrade from Provider |
 | Backend/Scraper | Python + GitHub Actions | Zero hosting cost |
+| Outside timer | Cloudflare Worker (Cron Trigger) | Starts the midday watch on time; free plan |
 | Data | JSON snapshots on GitHub Pages | Zero hosting cost |
 | Charts | fl_chart | Interactive price visualization |
 | Auth (Production) | Firebase Auth (Phone OTP) | Smallholders use phone numbers |
@@ -95,7 +96,8 @@ Example: If the rate is RM 42.77/1% OER and your OER is 18%:
 ```
 MPOB daily FFB reference price (PDF)  +  MPOC daily CPO price  +  MPOB monthly OER by state
     -> scraper, every 2 hours (GitHub Actions); on weekdays a midday watch
-       starts it as soon as MPOB publishes the day's price (D33)
+       starts it as soon as MPOB publishes the day's price (D33). GitHub drops
+       most scheduled runs, so a Cloudflare timer starts the watch (D37)
     -> MPOB's price per 1% OER for each region, as MPOB publishes it (ADR-002)
          |
     backend/data/*.json committed to main
@@ -170,6 +172,7 @@ SawitSenseMY/
 |   +-- run_scraper.py     # Pipeline orchestrator
 |   +-- requirements.txt   # Python deps
 +-- frontend/              # Flutter web app
++-- timer/                 # Outside timer: Cloudflare Worker that starts the midday watch (D37)
 +-- docs/                  # Architecture decision records (ADRs)
 +-- .macp/                 # MACP v2.2: agents, handoffs, reasoning logs, ethics
 +-- .github/workflows/     # Scraper, deploy, watchdog, CI

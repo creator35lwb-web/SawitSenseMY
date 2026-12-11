@@ -1,0 +1,21 @@
+# SawitSenseMY's outside timer (D37, #61): a Cloudflare Worker that starts the
+# midday watch on weekdays. Deploy from this folder with `npx wrangler deploy`.
+# Its two secrets are set in Cloudflare's dashboard, never here (README.md).
+# Cloudflare takes the timer from this file only, so change it here.
+
+name = "sawitsense-midday-timer"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+
+# No web address: the Worker only runs on its timer.
+workers_dev = false
+
+[triggers]
+# Cloudflare runs crons in UTC and numbers weekdays from 1 = Sunday, so the
+# days are named. 03:50 and 05:50 UTC are 11:50 and 13:50 MYT: the watch is
+# running when MPOB updates at about noon, and a second start covers a missed
+# first one. backend/tests/test_workflows.py checks this against the watch.
+crons = ["50 3,5 * * MON-FRI"]
+
+[observability]
+enabled = true

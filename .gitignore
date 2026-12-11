@@ -25,6 +25,11 @@ service-account*.json
 *credentials*.json
 secrets/
 
+# Wrangler (the outside timer, timer/): local state and local secrets
+.wrangler/
+.dev.vars*
+node_modules/
+
 # Local AI-assistant settings
 .claude/settings.local.json
 

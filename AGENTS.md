@@ -25,6 +25,9 @@ python -m flake8 scrapers/ writer/ monitor/ run_scraper.py --max-line-length=120
 cd frontend && flutter pub get
 flutter analyze
 flutter test
+
+# Outside timer (a Cloudflare Worker, D37)
+node --test timer/worker.test.mjs
 ```
 
 Workflows run on `ubuntu-24.04`, not `ubuntu-latest`, so a runner upgrade is a deliberate change rather than a surprise. GitHub's own actions use their current major versions; check the release notes for breaking changes before bumping one.
@@ -46,6 +49,7 @@ On every pull request, CI (`.github/workflows/ci.yml`) runs all of the above plu
 - `.github/workflows/freshness_watchdog.yml`: raises an alert when the live site falls behind `main`
 - `.github/workflows/feedback_watchdog.yml`: daily check that the feedback form is open and still matches the app; it never submits
 - `.github/workflows/midday_watch.yml`: on weekdays from late morning to 16:00 MYT, waits for MPOB's noon update and dispatches the scraper as soon as MPOB has a newer price than the site (D33), because GitHub drops most scheduled runs. It never writes data; the scraper stays the only writer
+- `timer/worker.mjs`: the outside timer (D37), a Cloudflare Worker that starts the midday watch at 11:50 and 13:50 MYT on weekdays, because GitHub drops most scheduled runs. It only dispatches the watch on `main`, signed in as a GitHub App limited to this repository's Actions. Its key is a Cloudflare secret, never a file here (`timer/README.md`)
 - `.github/workflows/vulnerability_watchdog.yml`: weekly check of every Python package pinned in `backend/requirements.lock` against the OSV database (D19), since Dependabot can't read that file
 
 ## Languages
