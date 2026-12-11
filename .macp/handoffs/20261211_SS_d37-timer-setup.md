@@ -1,11 +1,12 @@
 # Handoff: the outside timer is set up (D37)
 
-**Agent:** SS (Claude Code) · **Date:** Fri 11 Dec 2026, 23:05–23:45 MYT · **For:** Alton and the next SS session
+**Agent:** SS (Claude Code) · **Date:** Fri 11 Dec 2026, 23:05–23:50 MYT · **For:** Alton and the next SS session
 
 ## Asked
 1. "Activate SS, PR #70 is merged. But I cannot get the webhook insert on the webhook active setup so the Github App create is not done yet."
 2. "Activate SS, Github App created and downloaded the private key file. You might continue on the setup step 2 and 3?"
 3. "Alright, the two secrets are done in Cloudflare now."
+4. Alton then pasted the app's Client ID for step 2. It isn't secret, but it isn't recorded here either: it is on the app's page and in Cloudflare.
 
 ## Answered
 - **The timer needs no webhook.** Untick **Webhook → Active** on the GitHub App form and leave **Webhook URL** empty. GitHub asks for a webhook URL only when Active is ticked, and the timer calls GitHub but GitHub never calls it.
@@ -38,15 +39,21 @@
     - The sign-in's token lacks the `account:read` permission (and `billing:write`). So Cloudflare's account list came back empty, and Wrangler's first deploy stopped with "Failed to automatically retrieve account IDs" before uploading anything.
     - Alton's one account shows in his memberships. SS passed its ID to the deploy as `CLOUDFLARE_ACCOUNT_ID`, in the command only. The ID is in no file in the repository, and `wrangler.toml` is unchanged.
 - **Step 4: Alton added both secrets** in Cloudflare's dashboard. The version with them (`dffe567e`, "Add secret: GITHUB_APP_CLIENT_ID GITHUB_APP_PRI…") went live at 23:25 MYT. SS checked the names with `wrangler secret list`, which never shows values.
+- **Step 2 passed (23:37 MYT).**
+  - `node timer/try_once.mjs <Client ID> <the .pem's path>` printed "Started the midday watch on main" and run 48815607535's link.
+  - GitHub shows `sawitsense-midday-timer[bot]` as the run's actor and triggering actor (`workflow_dispatch`, `main`). The run succeeded in 19 s.
+  - The watch made one check at 23:37 MYT: live, `main` and MPOB all at 10 Dec, scraper idle. Its outcome: MPOB had published no price for 11 Dec.
+  - So the key, the app's installation on SawitSenseMY and *Actions: Read and write* all work, through the same `tick` code the Worker runs.
+  - For #61's count this was a test started by a person, not a scheduled start.
 
 ## Not done
-- **Step 2, the check from this computer (`try_once.mjs`), hasn't run.** It needs the app's Client ID, which isn't secret, and Alton hasn't given it. GitHub answers 404 to `gh api apps/sawitsense-midday-timer`, because the app is private and the CLI's sign-in can't see it. The check would show tonight, rather than on Monday, whether the app is installed on SawitSenseMY with *Actions: Read and write*.
-- **The `.pem` file is still in Alton's Downloads,** kept for step 2. Delete it once step 2 has run, or now if step 2 is skipped.
+- **Nothing has yet run from Cloudflare.** The first scheduled run is Mon 14 Dec at 11:50 MYT. It tests what step 2 can't: Cloudflare's timer and the secrets as pasted.
+- **The `.pem` file is still in Alton's Downloads.** Step 2 is done, so it can go. Cloudflare holds the key, and a new key can be generated on the app's page.
 - **Wrangler is still signed in to Cloudflare on this computer,** with wide permissions. SS asked Alton whether to sign it out and has no answer yet. Nothing in the setup needs it any more.
 - The 16:00 missed-deadline alert from #61 is still for later, if Alton wants it once the timer is proven.
 
 ## For Alton
-1. If you want step 2: paste the Client ID (it starts with `Iv`), and SS runs the check. Then delete the `.pem`.
+1. Delete the `.pem` from Downloads, or move it to a password manager.
 2. Say whether SS should sign Wrangler out of Cloudflare on this computer.
 3. Merge #71 whenever convenient. It changes only text.
 

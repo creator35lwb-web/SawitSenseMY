@@ -29,5 +29,8 @@
   - The Worker answers every web request with "Not found", by design.
   - A temporary cron would deploy a timetable that differs from `wrangler.toml`.
   - A remote preview would most likely not carry the deployed Worker's secrets, so it would test less than it seems to.
-- **Step 2 still tests the GitHub side tonight:** the Client ID, the key, the installation on SawitSenseMY and *Actions: Read and write*. It is the same `tick` code the Worker runs. It waits for the Client ID: GitHub answers 404 to `gh api apps/sawitsense-midday-timer` for this private app, and reading the app's page in Alton's browser would mean going through his GitHub settings, which the question didn't need.
+- **Step 2 tested the GitHub side the same night:** the Client ID, the key, the installation on SawitSenseMY and *Actions: Read and write*. It is the same `tick` code the Worker runs.
+  - It needed the Client ID from Alton. GitHub answers 404 to `gh api apps/sawitsense-midday-timer` for this private app. Reading the app's page in Alton's browser would have meant going through his GitHub settings, so SS asked him instead.
+  - It passed at 23:37 MYT: run 48815607535, with `sawitsense-midday-timer[bot]` as actor. So if Monday's run fails, the cause is on Cloudflare's side: the timer or the secrets as pasted.
+  - The Client ID isn't secret, but it stays out of the records. It is on the app's page and in Cloudflare, and nothing here needs it.
 - **If Monday's run fails,** the 13:50 run tries again, the Worker's log names the step that failed (`timer/README.md`, *When it fails*), and Alton can start the watch by hand. A miss costs at most one day's noon price.
