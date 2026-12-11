@@ -1,0 +1,103 @@
+# The outside timer (D37)
+
+A small Cloudflare Worker that starts SawitSense's **midday watch** at **11:50 and 13:50 MYT, Monday to Friday**.
+
+## Why
+
+The midday watch gets MPOB's noon price onto the site by 16:00 (D33, #61). It only needs to be started once in the late morning. But GitHub drops most of this repository's scheduled runs (K29): on Fri 11 Dec 2026, the watch's first weekday, GitHub ran none of the watch's 11 scheduled starts.
+
+A run started by request (a *dispatch*) starts at once. So Cloudflare's timer calls this Worker on schedule, and the Worker makes that request to GitHub. The watch (`.github/workflows/midday_watch.yml`) does all the rest, as before. GitHub's own schedule stays in place as a backup.
+
+## What it is, and what it isn't
+
+- **Not a website.** It has no page and no address (`workers_dev = false`), and any web request gets "Not found". Cloudflare only runs it on its timer. It can sit in a Cloudflare account that already holds websites, and doesn't touch them.
+- **It never touches prices, data or the app.** The scraper stays the only writer.
+- **It signs in as a GitHub App** that may use only Actions in this repository. Each run asks GitHub for a token for this repository's Actions only, which expires after an hour.
+  - With the app's key, someone could start or cancel this repository's workflows.
+  - They could not read or change its code or data.
+- **Its key is a Cloudflare secret,** never a file in this repository. `.gitignore` already refuses `*.pem` files.
+- **Free.** Cloudflare's free plan allows 5 cron triggers per account, and this uses 1. Each run must use under 10 ms of CPU; signing in takes about 1 ms.
+
+## Set it up (Alton, once, about 20–30 minutes)
+
+### 1. Create the GitHub App
+
+1. Signed in to GitHub, open [this link](https://github.com/settings/apps/new?name=SawitSense%20midday%20timer&description=Starts%20the%20SawitSenseMY%20midday%20price%20watch%20on%20weekdays%20%28D37%29.&url=https%3A%2F%2Fgithub.com%2Fcreator35lwb-web%2FSawitSenseMY&public=false&webhook_active=false&actions=write). It fills in the form.
+2. Check the form before creating it:
+   - **Webhook → Active** is not ticked.
+   - **Repository permissions → Actions** is **Read and write**. Leave every other permission at *No access*; *Metadata: Read-only* is added by GitHub and can't be removed.
+   - **Where can this GitHub App be installed?** is **Only on this account**.
+3. Select **Create GitHub App**. If GitHub says the name is taken, add a word to it.
+4. On the app's page (*General*), copy the **Client ID**. It starts with `Iv`.
+5. At the bottom of that page, select **Generate a private key**. Your browser downloads a `.pem` file.
+6. In the left menu, select **Install App**, then **Install** next to your account. Choose **Only select repositories**, then **SawitSenseMY**, then **Install**.
+
+### 2. Check the app from this computer (optional, recommended)
+
+From the repository folder:
+
+```
+node timer/try_once.mjs <the Client ID> "<path to the .pem file>"
+```
+
+It starts the midday watch once and prints the run's link, never the key. At a weekend the watch makes one check and stops. If something is wrong, the message names the step (see *When it fails* below).
+
+### 3. Put the Worker on Cloudflare
+
+From the repository folder, with `main` up to date:
+
+```
+npx wrangler login
+cd timer
+npx wrangler deploy
+```
+
+`wrangler login` opens Cloudflare in the browser; use your existing Cloudflare account. `wrangler deploy` creates the Worker **sawitsense-midday-timer** with its timer, exactly as `wrangler.toml` says.
+
+### 4. Give it its two secrets
+
+In Cloudflare's dashboard, go to **Workers & Pages**, then **sawitsense-midday-timer**, then **Settings**, then **Variables and Secrets**, then **Add**:
+
+| Type | Name | Value |
+|---|---|---|
+| Secret | `GITHUB_APP_CLIENT_ID` | the Client ID |
+| Secret | `GITHUB_APP_PRIVATE_KEY` | the whole `.pem` file: open it in Notepad, select all, copy, paste |
+
+Then select **Deploy**. It doesn't matter if the key's line breaks get lost in the box: the Worker reads it either way.
+
+Then delete the `.pem` file from Downloads, or move it to a password manager. If it's lost, generate a new key on the app's page; nothing else changes.
+
+### 5. Check the first run
+
+On the next weekday, shortly after 11:50 MYT:
+
+- **GitHub:** the **Actions** tab shows a **Midday price watch** run started by **sawitsense-midday-timer[bot]**.
+- **Cloudflare:** the Worker's **Logs** show `Started the midday watch on main:` with the run's link.
+
+Changes to the timer can take up to 15 minutes to reach Cloudflare.
+
+## When it fails
+
+A failed run shows in the Worker's logs, with GitHub's answer. The 13:50 run tries again, and GitHub's own schedule remains as a backup.
+
+| The log says | Meaning |
+|---|---|
+| `secret … isn't set` | Step 4 is missing a secret, or its name is misspelled |
+| `isn't a PEM file` or `holds a PUBLIC KEY` | The key secret isn't the whole `.pem` file the app gave |
+| `401` | The Client ID and the key don't belong to the same app, or the key was deleted |
+| `404 to GET …/installation` | The app isn't installed on SawitSenseMY (step 1.6) |
+| `403 … dispatches` | The app lacks **Actions: Read and write** |
+| `Exceeded CPU` | Over the free plan's 10 ms. Not seen in tests (about 1 ms). |
+
+## Change it, or turn it off
+
+- **Times:** change `crons` in `wrangler.toml` through a pull request, then run `npx wrangler deploy` again. Cloudflare numbers weekdays from **1 = Sunday**, so keep the names (`MON-FRI`). `backend/tests/test_workflows.py` checks the times against the watch.
+- **Stop it at once:** on GitHub, go to **Settings**, then **Applications**, then the app, then **Configure**. **Suspend** or **Uninstall** it there. Or delete the Worker in Cloudflare.
+- **A new key:** generate one on the app's page, replace the `GITHUB_APP_PRIVATE_KEY` secret, then delete the old key on the app's page.
+
+## Files
+
+- `worker.mjs`: the Worker, with no packages. It uses only `fetch` and WebCrypto, which Cloudflare and Node share.
+- `worker.test.mjs`: its tests, run in CI with `node --test timer/worker.test.mjs`.
+- `wrangler.toml`: name, timer, no web address. Cloudflare takes the timer from this file only.
+- `try_once.mjs`: step 2's check from this computer.

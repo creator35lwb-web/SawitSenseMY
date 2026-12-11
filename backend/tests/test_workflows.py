@@ -7,9 +7,13 @@ import json
 import re
 import runpy
 import textwrap
+import tomllib
+from datetime import time
 from pathlib import Path
 
 import pytest
+
+from monitor.midday import DEADLINE, FIRST_CHECK
 
 WORKFLOWS = Path(__file__).parent.parent.parent / ".github" / "workflows"
 
@@ -123,3 +127,26 @@ def test_the_midday_watch_may_wait_until_16_00():
     # A start at 10:40 MYT may wait 320 minutes; GitHub stops a job at 360.
     timeout = int(re.search(r"timeout-minutes: (\d+)", MIDDAY.read_text(encoding="utf-8")).group(1))
     assert 320 <= timeout <= 360
+
+
+TIMER = WORKFLOWS.parent.parent / "timer" / "wrangler.toml"
+
+
+def test_the_outside_timer_starts_the_watch_on_weekdays_in_time_for_noon():
+    # D37: Cloudflare runs crons in UTC and numbers weekdays from 1 = Sunday,
+    # so "1-5" there would mean Sunday to Thursday. The days must be named.
+    config = tomllib.loads(TIMER.read_text(encoding="utf-8"))
+    (cron,) = config["triggers"]["crons"]
+    minute, hours, day, month, weekdays = cron.split()
+    assert (day, month, weekdays) == ("*", "*", "MON-FRI")
+    starts = [time(int(hour) + 8, int(minute)) for hour in hours.split(",")]  # UTC to MYT
+    assert starts[0] <= FIRST_CHECK  # running when MPOB updates at about noon
+    assert len(starts) >= 2  # a second start covers a missed first one
+    assert max(starts) < DEADLINE
+
+
+def test_the_outside_timer_has_no_web_address_and_keeps_its_key_out_of_its_file():
+    config = tomllib.loads(TIMER.read_text(encoding="utf-8"))
+    assert config["workers_dev"] is False
+    assert config["main"] == "worker.mjs"
+    assert "vars" not in config  # its two settings are Cloudflare secrets (timer/README.md)

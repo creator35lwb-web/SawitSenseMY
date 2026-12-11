@@ -17,7 +17,7 @@ on:
     # One start is enough: later ones wait their turn, then find the day done.
     - cron: '40 2 * * 1-5'
     - cron: '10,40 3-7 * * 1-5'
-  workflow_dispatch: # Manual trigger, or an outside timer later (#61)
+  workflow_dispatch: # By hand, or by the outside timer (D37, timer/)
 
 permissions:
   contents: read  # check out the code, and read main's latest.json
