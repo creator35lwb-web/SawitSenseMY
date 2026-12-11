@@ -19,7 +19,8 @@
   - It uses GitHub's REST API version 2026-03-10, in which a dispatch answers with the new run's link. That link goes to the Worker's log; the key and tokens never do.
   - **Times:** `50 3,5 * * MON-FRI`, which is 11:50 and 13:50 MYT. Cloudflare's docs say its weekdays run from 1 = Sunday, so the `1-5` that GitHub uses would have meant Sunday to Thursday there.
   - **Tests:**
-    - `worker.test.mjs`, 13 tests, in a new CI job (`timer`, Node 22). They cover the JWT and its signature, the key wrapping (compared byte for byte with Node's own PKCS#8 export), a key pasted with its line breaks lost, the token's limits, the order of calls, errors, a log free of secrets, and no web page.
+    - `worker.test.mjs`, 16 tests, in a new CI job (`timer`, Node 22). They cover the JWT and its signature, the key wrapping (compared byte for byte with Node's own PKCS#8 export), a key pasted with its line breaks lost, the token's limits, the order of calls, errors, a log free of secrets, and no web page.
+    - **SonarCloud's first pass failed the gate** with 3 taint issues: the installation ID from GitHub's answer went into the next request's URL (S7044, S8476), and GitHub's run link went into the log (S5145). None could be exploited, since only GitHub's own API answers, over HTTPS, but SS fixed them in code rather than accepting them. IDs from GitHub must be whole numbers before they go into a URL or the log, the logged link is built from the run's ID, and GitHub's error text is kept to printable characters. 3 tests cover these.
     - Two backend tests in `test_workflows.py` check `wrangler.toml` against the watch: named weekdays, the first start before the watch's first check (11:55), a second start, and both before 16:00.
   - **CPU:** signing in takes about 0.9 ms (at most 1.8 ms of wall time on this machine), against the free plan's 10 ms of CPU per run.
   - `try_once.mjs` lets Alton check the GitHub App from his computer before Cloudflare is involved.

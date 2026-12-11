@@ -32,13 +32,15 @@ function checkedJwt(jwt) {
   return { header: claims(header), payload: claims(payload) };
 }
 
-// A fake GitHub that gives `answers` in turn: [status, JSON body or nothing].
+// A fake GitHub that gives `answers` in turn: [status, body]. The body is
+// sent as JSON, or as it is when it's text, or left out.
 function fakeGitHub(answers) {
   const calls = [];
   const fetchFn = async (url, init) => {
     calls.push({ url, method: init.method, headers: init.headers, body: init.body && JSON.parse(init.body) });
     const [status, body] = answers[calls.length - 1];
-    return new Response(body === undefined ? null : JSON.stringify(body), { status });
+    const text = typeof body === "string" ? body : JSON.stringify(body);
+    return new Response(body === undefined ? null : text, { status });
   };
   return { calls, fetchFn };
 }
@@ -126,6 +128,32 @@ test("a refusal stops the tick with GitHub's answer", async () => {
     /GitHub answered 404 to GET \/repos\/creator35lwb-web\/SawitSenseMY\/installation: .*Not Found/);
   const refused = fakeGitHub([ANSWERS[0], ANSWERS[1], [403, { message: "Resource not accessible by integration" }]]);
   await assert.rejects(tick(ENV, refused.fetchFn, NOW * 1000), /403 to POST .*dispatches: .*not accessible/);
+});
+
+test("an installation ID that isn't a whole number stops the tick before a token is asked for", async () => {
+  for (const id of ["../../user", "42/../../orgs", -1, 1.5, undefined]) {
+    const { calls, fetchFn } = fakeGitHub([[200, { id }]]);
+    await assert.rejects(tick(ENV, fetchFn, NOW * 1000), /gave no installation ID/);
+    assert.equal(calls.length, 1);
+  }
+});
+
+test("an odd run ID or link from GitHub never reaches the log", async (t) => {
+  const lines = [];
+  t.mock.method(console, "log", (...args) => lines.push(args.join(" ")));
+  const odd = { workflow_run_id: "1\nForged line", html_url: "https://example.invalid/\nForged line" };
+  const { fetchFn } = fakeGitHub([ANSWERS[0], ANSWERS[1], [200, odd]]);
+  await tick(ENV, fetchFn, NOW * 1000);
+  assert.deepEqual(lines, ["Asked GitHub to start the midday watch on main; its answer gave no run ID"]);
+});
+
+test("GitHub's answer quoted in an error stays on one line", async () => {
+  const { fetchFn } = fakeGitHub([[500, "Server error\nForged line"]]);
+  await assert.rejects(tick(ENV, fetchFn, NOW * 1000), (error) => {
+    assert.ok(!error.message.includes("\n"));
+    assert.match(error.message, /GitHub answered 500 .*Server error\?Forged line/);
+    return true;
+  });
 });
 
 test("a missing secret is named", async () => {

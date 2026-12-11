@@ -103,18 +103,28 @@ async function github(fetchFn, method, path, credential, body) {
   const response = await fetchFn(`${API}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
   if (!response.ok) {
     // GitHub's answer names the problem (a wrong key, the app not installed);
-    // it never repeats the credential.
-    const answer = (await response.text()).slice(0, 300);
+    // it never repeats the credential. Only printable characters are kept, so
+    // the answer can't add lines to the log.
+    const answer = (await response.text()).slice(0, 300).replaceAll(/[^\x20-\x7E]/g, "?");
     throw new Error(`GitHub answered ${response.status} to ${method} ${path}: ${answer}`);
   }
   return response.status === 204 ? {} : response.json();
+}
+
+// An ID from GitHub's answer, as a whole number, or null. Only such a number
+// goes into a URL or the log, so an odd answer can't steer a call or forge a line.
+function githubId(value) {
+  const id = Number(value);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
 // A token for this repository's Actions only, whatever more the app may
 // later be given. It lasts an hour and never leaves the Worker.
 export async function installationToken(fetchFn, jwt) {
   const installation = await github(fetchFn, "GET", `/repos/${OWNER}/${REPO}/installation`, jwt);
-  const access = await github(fetchFn, "POST", `/app/installations/${installation.id}/access_tokens`, jwt, {
+  const installationId = githubId(installation.id);
+  if (installationId === null) throw new Error("GitHub's answer gave no installation ID for the app");
+  const access = await github(fetchFn, "POST", `/app/installations/${installationId}/access_tokens`, jwt, {
     repositories: [REPO],
     permissions: { actions: "write" },
   });
@@ -137,7 +147,11 @@ export async function tick(env, fetchFn = (input, init) => fetch(input, init), n
   const jwt = await appJwt(clientId, env.GITHUB_APP_PRIVATE_KEY, Math.floor(nowMs / 1000));
   const token = await installationToken(fetchFn, jwt);
   const run = await startWatch(fetchFn, token);
-  console.log(`Started the midday watch on ${REF}: ${run.html_url ?? "GitHub gave no link"}`);
+  // The link is built here from the run's ID; GitHub's own link isn't logged.
+  const runId = githubId(run.workflow_run_id);
+  console.log(runId === null
+    ? `Asked GitHub to start the midday watch on ${REF}; its answer gave no run ID`
+    : `Started the midday watch on ${REF}: https://github.com/${OWNER}/${REPO}/actions/runs/${runId}`);
   return run;
 }
 

@@ -17,6 +17,7 @@
 
 ## Checks against the repository's rules
 - **The credential scan** looks for private-key headers and GitHub token shapes. No tracked file contains either: test keys are made at run time, and the fake token doesn't look like a real one.
+- **SonarCloud's taint findings were fixed, not accepted.** Its first pass on #70 flagged data from GitHub's answers reaching a URL and the log. In practice the only party answering is GitHub over HTTPS, but checking that an ID is a whole number costs one line and removes the question. Accepting the findings would leave the gate's security rating at C for anyone reading it later.
 - **SonarCloud:** the code uses no regular expression that can backtrack on long input (the base64 padding is removed with `replaceAll`), no `subprocess`, and no composite asserts in the new Python tests.
 - **`AGENTS.md`:** credentials don't go in the repo, so the key is a Cloudflare secret, and `.gitignore` already refuses `*.pem` and now Wrangler's `.dev.vars`. "Agents never push to `main`": the timer pushes nothing; it dispatches a workflow that only reads and dispatches.
 
