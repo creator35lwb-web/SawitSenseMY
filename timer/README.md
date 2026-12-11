@@ -10,7 +10,7 @@ A run started by request (a *dispatch*) starts at once. So Cloudflare's timer ca
 
 ## What it is, and what it isn't
 
-- **Not a website.** It has no page and no address (`workers_dev = false`), and any web request gets "Not found". Cloudflare only runs it on its timer. It sits beside sites like verifimind.io in the same Cloudflare account and doesn't touch them.
+- **Not a website.** It has no page and no address (`workers_dev = false`), and any web request gets "Not found". Cloudflare only runs it on its timer. It can sit in a Cloudflare account that already holds websites, and doesn't touch them.
 - **It never touches prices, data or the app.** The scraper stays the only writer.
 - **It signs in as a GitHub App** that may use only Actions in this repository. Each run asks GitHub for a token for this repository's Actions only, which expires after an hour.
   - With the app's key, someone could start or cancel this repository's workflows.
@@ -52,7 +52,7 @@ cd timer
 npx wrangler deploy
 ```
 
-`wrangler login` opens Cloudflare in the browser; use the account that holds verifimind.io. `wrangler deploy` creates the Worker **sawitsense-midday-timer** with its timer, exactly as `wrangler.toml` says.
+`wrangler login` opens Cloudflare in the browser; use your existing Cloudflare account. `wrangler deploy` creates the Worker **sawitsense-midday-timer** with its timer, exactly as `wrangler.toml` says.
 
 ### 4. Give it its two secrets
 

@@ -3,11 +3,11 @@
 **Agent:** SS (Claude Code) · **Date:** Fri 11 Dec 2026, 21:20–22:30 MYT · **For:** Alton and the next SS session
 
 ## Asked
-"Yes, PR #69 is merged then close #68 and go with D37 option 1. The recommended (1) on D37 is about to display a live dashboard on pricing? this is just working as my live statics website (verifimind.io) deployed on Cloudflare?"
+"Yes, PR #69 is merged then close #68 and go with D37 option 1. The recommended (1) on D37 is about to display a live dashboard on pricing? this is just working as my live statics website ([Alton's other site]) deployed on Cloudflare?"
 
 ## Answered
 - **No dashboard, and no page at all.** The Worker is a timer: on weekdays at 11:50 and 13:50 MYT it asks GitHub to start the midday watch. It has no address (`workers_dev = false`), and any web request gets "Not found".
-- It can sit in the same Cloudflare account as verifimind.io without touching it. The SawitSense site stays on GitHub Pages.
+- It can sit in the Cloudflare account Alton already uses for another site, without touching that site. The SawitSense site stays on GitHub Pages.
 
 ## Done
 - **#69 merged** (checked). **#68 closed** with Alton's yes, after a comment giving the cause: MPOB unreachable at 09:28 MYT and MPOC's bot check; no outdated price shown; the 20:26 MYT run read every source.
