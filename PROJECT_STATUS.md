@@ -2,7 +2,7 @@
 
 **This file is the single source of truth for the project's current state.** SS (Claude Code) maintains it and updates it at the end of every working session.
 
-**Last updated:** 11 December 2026, late night (#70 merged; the outside timer is set up in Alton's Cloudflare account with both secrets, and its check from this computer passed; its first run from Cloudflare is Mon 14 Dec, 11:50 MYT) · SS (Claude Code)
+**Last updated:** 11 December 2026, midnight (#71 merged; the outside timer is set up and passed its check from this computer; the key file is deleted and Wrangler signed out; its first run from Cloudflare is Mon 14 Dec, 11:50 MYT) · SS (Claude Code)
 
 > **Next session starts here:**
 > 1. Read the newest handoff, `.macp/handoffs/20261211_SS_d37-timer-setup.md`.
@@ -18,7 +18,7 @@
 > 6. **SonarCloud MCP:** in Alton's user config (`claude mcp add --scope user --transport http sonarqube https://api.sonarcloud.io/mcp`), signed in by Alton on 11 Dec. It can change an issue's status, which SS does only with Alton's yes for that decision.
 > 7. **Decisions waiting for Alton:** none new. D32 is approved for later. D15, D9 and D6 stay Alton's calls.
 > 7a. **D37, the outside timer (#70, merged 11 Dec): set up on 11 Dec.** Alton created the GitHub App (`sawitsense-midday-timer`) and added both secrets in Cloudflare. SS deployed the Worker to his existing Cloudflare account. **On Mon 14 Dec, after 11:50 MYT,** check for a *Midday price watch* run started by `sawitsense-midday-timer[bot]`, then its outcome. If there is none, ask Alton for the Worker's log and match it to `timer/README.md` (*When it fails*); the 13:50 run is the second chance. Step 2 of the README (`try_once.mjs`) passed on 11 Dec: run 48815607535, actor `sawitsense-midday-timer[bot]`. So the GitHub side works, and Monday tests Cloudflare's side. From then on, count for each day who started the watch (the timer, GitHub's schedule, or a person). The 10-day report (item 5) keeps those apart.
->    - Any later `wrangler` command needs `CLOUDFLARE_ACCOUNT_ID` set in the command, because Wrangler's sign-in lacks `account:read` (see the handoff). Never put the ID in `wrangler.toml` or anywhere else in the repository.
+>    - Wrangler is signed out on this computer (11 Dec, with Alton's yes), and the key file is deleted. Any later `wrangler` command first needs Alton's `npx wrangler login`. It then needs `CLOUDFLARE_ACCOUNT_ID` set in the command, because the sign-in lacks `account:read` (see the handoff). Never put the ID in `wrangler.toml` or anywhere else in the repository.
 > 8. **Feedback:** read on 11 Dec with Alton's yes: still the 2 responses of October, none since 23 Oct. SS reads the sheet only when Alton says yes.
 > 9. MPOB's December OER is due around 10 January. On 1 January, until MPOB publishes January's first price, the runs should keep December's last prices without an alert (K26; it worked on 1 December).
 ---
@@ -89,6 +89,10 @@
     - The run succeeded in 19 s with one check: live, `main` and MPOB were all at 10 Dec, so it dispatched nothing. MPOB still had no price for 11 Dec.
     - This proves the app's key, its installation on SawitSenseMY and *Actions: Read and write*, through the same code the Worker runs.
   - **The first run from Cloudflare is Mon 14 Dec, 11:50 MYT.** It tests what step 2 can't: Cloudflare's timer and the secrets as pasted.
+  - **Tidied up (23:50–23:55 MYT):**
+    - Alton deleted the key file and merged #71.
+    - With his yes, SS signed Wrangler out. `whoami` then answered "not authenticated", and the token file is gone.
+    - SS also deleted the night's Wrangler logs, all from its own commands. Four held Alton's email and account ID, because the diagnosis had turned redaction off. None held a token.
 - **#70 merged** (11 Dec, 23:02 MYT; checked at 23:05):
   - SonarCloud on `main`, now with the timer's code: gate OK, 0 issues, 0 hotspots, 4,526 lines. Dependabot: 0 alerts. OSV: no known vulnerabilities in the 17 locked packages. No open PRs. #61 is the only open issue and has no new comments.
   - **Alton started the timer's setup and stopped at the GitHub App form,** which asked for a webhook URL. None is needed: GitHub asks for one only when **Webhook → Active** is ticked, and the timer calls GitHub but GitHub never calls it. So the answer is to untick Active.
@@ -337,7 +341,7 @@ Speed was measured on an emulated phone (412 px wide, CPU slowed 4×) loading th
 
 | PR | What it does |
 |----|--------------|
-| #71 (this PR) | `timer/README.md`: the GitHub App step now says to untick **Webhook → Active** and leave the URL boxes empty; the records of the timer's setup |
+| #72 (this PR) | Records: the key file deleted, Wrangler signed out, the night's Wrangler logs removed |
 
 ---
 
