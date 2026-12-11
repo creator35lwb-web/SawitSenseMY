@@ -34,3 +34,10 @@
   - It passed at 23:37 MYT: run 48815607535, with `sawitsense-midday-timer[bot]` as actor. So if Monday's run fails, the cause is on Cloudflare's side: the timer or the secrets as pasted.
   - The Client ID isn't secret, but it stays out of the records. It is on the app's page and in Cloudflare, and nothing here needs it.
 - **If Monday's run fails,** the 13:50 run tries again, the Worker's log names the step that failed (`timer/README.md`, *When it fails*), and Alton can start the watch by hand. A miss costs at most one day's noon price.
+
+## Signing out
+- **Why sign out at once:** Wrangler's token had wide permissions over the Cloudflare account that also holds Alton's other site. After the deploy, nothing needs it. Monday's check reads GitHub, and the Worker's log is in Cloudflare's dashboard. A later change to the timer costs one sign-in. SS asked, and Alton said yes.
+- **The logs:** to diagnose the account lookup, SS ran Wrangler with `WRANGLER_LOG_SANITIZE=false`, so those runs' debug logs kept Cloudflare's answers in full. SS counted what the logs held without printing it:
+  - no token in any of them;
+  - Alton's email and account ID in four.
+- They were all from SS's own commands that night, so SS deleted them rather than leave personal details in files nobody reads. Next time, read only the redacted logs first, and turn redaction off only for a single run whose output is filtered.
