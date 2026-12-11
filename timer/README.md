@@ -23,10 +23,13 @@ A run started by request (a *dispatch*) starts at once. So Cloudflare's timer ca
 ### 1. Create the GitHub App
 
 1. Signed in to GitHub, open [this link](https://github.com/settings/apps/new?name=SawitSense%20midday%20timer&description=Starts%20the%20SawitSenseMY%20midday%20price%20watch%20on%20weekdays%20%28D37%29.&url=https%3A%2F%2Fgithub.com%2Fcreator35lwb-web%2FSawitSenseMY&public=false&webhook_active=false&actions=write). It fills in the form.
+   - If the form opens empty, for example because you reached it from GitHub's menus, fill it in by hand. Set **GitHub App name** to `SawitSense midday timer` and **Homepage URL** to `https://github.com/creator35lwb-web/SawitSenseMY`, then make the checks below.
 2. Check the form before creating it:
-   - **Webhook → Active** is not ticked.
+   - **Webhook:** untick **Active** if it's ticked, and leave **Webhook URL** empty. GitHub asks for a webhook URL only when Active is ticked. The timer needs no webhook, because it calls GitHub and GitHub never calls it.
+   - **Callback URL** and **Setup URL** also stay empty.
    - **Repository permissions → Actions** is **Read and write**. Leave every other permission at *No access*; *Metadata: Read-only* is added by GitHub and can't be removed.
    - **Where can this GitHub App be installed?** is **Only on this account**.
+   - Leave the other boxes as GitHub has them.
 3. Select **Create GitHub App**. If GitHub says the name is taken, add a word to it.
 4. On the app's page (*General*), copy the **Client ID**. It starts with `Iv`.
 5. At the bottom of that page, select **Generate a private key**. Your browser downloads a `.pem` file.
