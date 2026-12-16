@@ -19,6 +19,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - **MPOC's bot check no longer raises the scraper alert** (D34). Since K28 a run that can't read MPOC still publishes MPOB's prices and keeps the last CPO price with its date. From 14 Nov to 10 Dec 2026 that still failed 8 runs and kept the alert issue open for four weeks, though MPOC was never unread for more than 18 hours. Now such a run passes, with a note on the run. If MPOC goes unread for more than 3 days, its page may have changed for good, so the alert is raised. Anything that stops MPOB's prices still raises it at once.
 - **A year of MPOB's prices for My Sales** (D35). `history.json` now keeps MPOB's prices for the last 260 trading days instead of 60. A sale entered or imported months later can then still be set against its own day's price. The CPO history stays at 60 days, and the History tab still shows the last 30. At a full year the file is about 60 KB, about 6 KB as sent.
 
+### Fixed
+- **MPOB no longer refuses the scraper's machine** (D38, #73). On 28 Oct 2026 GitHub began running its ordinary Linux machines on Amazon's cloud as well as Microsoft's, and MPOB refuses connections from Amazon's. From 14 Nov to 16 Dec it refused 11 of the scraper's 40 runs there, including the last 8, and none of the 42 on Microsoft's, so some days' prices came late. MPOC's bot check also met 10 of those 40 runs, against 2 of the 42. The scraper and the midday watch now run on GitHub's ARM machines, which have only been seen on Microsoft's cloud. CI tests the backend on the same machine type.
+- **The outside timer starts** (D37). None of its 6 starts from 14 to 16 Dec reached GitHub. Its entry file also exported four names for the tests, and Cloudflare's runtime refuses to start a Worker like that. The entry file now exports only its handler, and a test keeps it so.
+
 ## [0.8.0] - 2026-11-13
 
 ### Added

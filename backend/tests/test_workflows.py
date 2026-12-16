@@ -150,3 +150,21 @@ def test_the_outside_timer_has_no_web_address_and_keeps_its_key_out_of_its_file(
     assert config["workers_dev"] is False
     assert config["main"] == "worker.mjs"
     assert "vars" not in config  # its two settings are Cloudflare secrets (timer/README.md)
+
+
+def _machines(name: str) -> list:
+    workflow = (WORKFLOWS / f"{name}.yml").read_text(encoding="utf-8")
+    return re.findall(r"^    runs-on: (\S+)", workflow, re.MULTILINE)
+
+
+@pytest.mark.parametrize("name", ("scraper_cron", "midday_watch"))
+def test_the_jobs_that_read_mpob_stay_off_amazons_cloud(name):
+    # D38: MPOB refuses connections from AWS. Since 28 Oct 2026 GitHub runs its
+    # ordinary Linux machines (ubuntu-24.04) on AWS or Azure. From 9 Dec evening
+    # to 16 Dec, MPOB refused 8 of 8 scraper runs on AWS and 0 of 10 on Azure.
+    assert _machines(name) == ["ubuntu-24.04-arm"]
+
+
+def test_ci_tests_the_backend_on_the_scrapers_machine_type():
+    # The scraper's hash-locked packages must install there, or it can't run.
+    assert _machines("ci")[0] == _machines("scraper_cron")[0]

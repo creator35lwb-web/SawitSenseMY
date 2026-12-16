@@ -19,7 +19,8 @@ concurrency:
 
 jobs:
   backend:
-    runs-on: ubuntu-24.04
+    # The scraper's machine type (D38), so its packages are proven there first.
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     defaults:
       run:
