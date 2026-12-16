@@ -1,8 +1,8 @@
-# Hash-locked dependencies for the scraper workflow and CI (Linux, Python 3.11).
+# Hash-locked dependencies for the scraper workflow and CI (Linux on ARM since D38, Python 3.11).
 # Installed with: pip install --require-hashes --only-binary :all: -r requirements.lock
 # Regenerate after editing requirements.txt or requirements-dev.in:
 #   uv pip compile requirements-dev.in --generate-hashes --python-version 3.11 \
-#     --python-platform x86_64-unknown-linux-gnu --no-header --output-file requirements.lock
+#     --python-platform aarch64-unknown-linux-gnu --no-header --output-file requirements.lock
 #   (then re-add this header)
 
 beautifulsoup4==4.15.0 \

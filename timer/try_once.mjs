@@ -8,7 +8,7 @@
 
 import { readFile } from "node:fs/promises";
 
-import { tick } from "./worker.mjs";
+import { tick } from "./start_watch.mjs";
 
 const [clientId, keyFile] = process.argv.slice(2);
 if (clientId && keyFile) {

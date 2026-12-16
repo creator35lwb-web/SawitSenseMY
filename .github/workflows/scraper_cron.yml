@@ -2,6 +2,7 @@
 # dispatch deploy_web.yml after each data commit (live site was frozen on
 # 21 May 2026 data because GITHUB_TOKEN pushes never trigger other workflows).
 # Oct 2026 — every 2 hours, every day (D13).
+# Dec 2026 — on GitHub's ARM machines, which MPOB accepts (D38).
 
 name: SawitSense MPOB Scraper
 
@@ -27,7 +28,10 @@ concurrency:
 
 jobs:
   scrape:
-    runs-on: ubuntu-24.04
+    # MPOB refuses connections from Amazon's cloud (AWS), and since 28 Oct 2026
+    # GitHub runs its ordinary Linux machines on AWS or Azure, whichever is
+    # free. Its ARM machines have only been seen on Azure (D38).
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
 
     steps:
@@ -137,7 +141,8 @@ jobs:
               `3. A data-quality self-check failed (see the run's error annotations).`,
               `4. The data commit could not be pushed, or the deploy could not be dispatched.`,
               `5. A source stopped answering and the run hit its 10-minute limit (it shows as cancelled).`,
-              `6. Network/runner outage.`,
+              `6. Every MPOB address timed out: in the log, open *Set up job*, then *Runner Image Provisioner*. If *Cloud* isn't \`Azure\`, GitHub used a machine that MPOB refuses (D38).`,
+              `7. Network/runner outage.`,
               ``,
               `This issue was auto-filed by the workflow's failure-alert step to`,
               `prevent silent decay. Close once the next scheduled run succeeds.`,

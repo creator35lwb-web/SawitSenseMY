@@ -5,7 +5,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, verify } from "node:crypto";
 
-import worker, { OWNER, REF, REPO, WORKFLOW, appJwt, pkcs8Key, tick } from "./worker.mjs";
+import { OWNER, REF, REPO, WORKFLOW, appJwt, pkcs8Key, tick } from "./start_watch.mjs";
+import * as entry from "./worker.mjs";
+
+const worker = entry.default;
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 // GitHub gives an app's key in PKCS#1 form.
@@ -188,4 +191,11 @@ test("the Worker has no web page", async () => {
   const response = worker.fetch(new Request("https://example.invalid/"));
   assert.equal(response.status, 404);
   assert.equal(await response.text(), "Not found");
+});
+
+test("the entry file exports only its handler, or Cloudflare refuses to start it", () => {
+  // The first version also exported the names these tests use. Node allows
+  // that, but Cloudflare's runtime then refuses to start the Worker.
+  assert.deepEqual(Object.keys(entry), ["default"]);
+  assert.deepEqual(Object.keys(worker).sort(), ["fetch", "scheduled"]);
 });
