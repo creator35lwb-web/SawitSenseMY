@@ -91,16 +91,24 @@ A failed run shows in the Worker's logs, with GitHub's answer. The 13:50 run tri
 | `404 to GET …/installation` | The app isn't installed on SawitSenseMY (step 1.6) |
 | `403 … dispatches` | The app lacks **Actions: Read and write** |
 | `Exceeded CPU` | Over the free plan's 10 ms. Not seen in tests (about 1 ms). |
+| `Incorrect type for map entry` | Cloudflare can't start the Worker: `worker.mjs` exports something besides its handler |
 
 ## Change it, or turn it off
 
 - **Times:** change `crons` in `wrangler.toml` through a pull request, then run `npx wrangler deploy` again. Cloudflare numbers weekdays from **1 = Sunday**, so keep the names (`MON-FRI`). `backend/tests/test_workflows.py` checks the times against the watch.
+- **Code:** Cloudflare's runtime is stricter than Node, where the tests run, and a deploy doesn't show it. None of the first version's 6 starts (14 to 16 Dec 2026) reached GitHub: in that runtime it doesn't start. So before deploying a change to the code, run it there once, from this folder:
+  1. Make a file `.dev.vars` (git ignores it) with a made-up `GITHUB_APP_CLIENT_ID` and a throwaway key as `GITHUB_APP_PRIVATE_KEY`. Never use the app's real key here.
+  2. Run `npx wrangler dev --local --test-scheduled`.
+  3. In a second terminal, run `curl "http://localhost:8787/cdn-cgi/handler/scheduled"`.
+  4. It passes when the first terminal shows the timer's line (`Cron …, due …`), then GitHub's `404 … Integration not found`: the Worker started, signed in and was refused because the app is made up.
+  5. Delete `.dev.vars`.
 - **Stop it at once:** on GitHub, go to **Settings**, then **Applications**, then the app, then **Configure**. **Suspend** or **Uninstall** it there. Or delete the Worker in Cloudflare.
 - **A new key:** generate one on the app's page, replace the `GITHUB_APP_PRIVATE_KEY` secret, then delete the old key on the app's page.
 
 ## Files
 
-- `worker.mjs`: the Worker, with no packages. It uses only `fetch` and WebCrypto, which Cloudflare and Node share.
-- `worker.test.mjs`: its tests, run in CI with `node --test timer/worker.test.mjs`.
+- `worker.mjs`: the Worker's entry file. It exports only the handler Cloudflare calls; anything else there stops the Worker from starting.
+- `start_watch.mjs`: what the Worker does, with no packages. It uses only `fetch` and WebCrypto, which Cloudflare and Node share.
+- `worker.test.mjs`: the tests for both, run in CI with `node --test timer/worker.test.mjs`.
 - `wrangler.toml`: name, timer, no web address. Cloudflare takes the timer from this file only.
 - `try_once.mjs`: step 2's check from this computer.
