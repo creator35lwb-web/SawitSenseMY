@@ -14,10 +14,16 @@
 - For the 19:10 start SS left 24 minutes, and wrote it with weekday names like the real ones.
 
 ## Why send the key from its file
-- The file worked on 11 Dec, and the pasted copy doesn't. Pasting again could lose the same part, because nobody knows what went wrong the first time.
+- The file worked on 11 Dec, and the pasted copy didn't. Pasting again could have lost the same part, because nobody knows what went wrong the first time.
 - `wrangler secret put` reads the value from the file and keeps its line breaks. The key goes from the disk to Cloudflare, without passing through the clipboard or this conversation.
 - SS set itself the rule that Alton enters the secrets. This way SS runs the command, so Alton is asked first. SS still never opens the file.
-- A new key is needed because Alton deleted the old file on 11 Dec, as the guide says. Replacing it also retires a key whose pasted copy is in an unknown state.
+- A new key was needed because Alton had deleted the old file on 11 Dec, as the guide says. Alton deleted the old key as well, so whatever the old secret held is useless now.
+- SS sent the Client ID again too. If the two values had been swapped on 11 Dec, the error would have been the same, and only the key would have been put right.
+- **The result:** the Worker signed in with the new key at its next start, 20:45 MYT, and started the watch. `timer/README.md` now gives this way only.
+
+## What SS should have done on 11 Dec
+- SS took two signs as proof that weren't: the deploy succeeded, and both secrets were listed by name. The handoff of that night did say that the first scheduled run would test the rest, but the next weekday was three days away, and then nobody looked until 16 Dec.
+- One extra start that night would have shown K31, and after its fix K32. Step 5 of the guide now asks for one after every change.
 
 ## Not done: a Worker that accepts a key without its first and last lines
 - It might have made the stored value work without a new key. But nobody knows what the secret holds, so it would be a guess, and it would hide a wrong paste next time.
