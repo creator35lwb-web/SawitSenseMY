@@ -50,12 +50,19 @@ It starts the midday watch once and prints the run's link, never the key. At a w
 From the repository folder, with `main` up to date:
 
 ```
-npx wrangler login
 cd timer
+npx wrangler login --scopes account:read user:read workers_scripts:write workers_tail:read
 npx wrangler deploy
+npx wrangler logout
 ```
 
-`wrangler login` opens Cloudflare in the browser; use your existing Cloudflare account. `wrangler deploy` creates the Worker **sawitsense-midday-timer** with its timer, exactly as `wrangler.toml` says.
+- **`wrangler login`** opens Cloudflare in the browser and waits 2 minutes. Use your existing Cloudflare account.
+  1. Check that the page names **Wrangler** and shows a green shield, which means Cloudflare made it.
+  2. Choose your account.
+  3. Leave the permissions as they are and select **Authorize**. With *Read only*, the deploy would fail.
+  - `--scopes` keeps it to four permissions: see your account, see your user details, change Workers, and see their logs. Without it, Wrangler asks for about 30.
+- **`wrangler deploy`** creates the Worker **sawitsense-midday-timer** with its timer, exactly as `wrangler.toml` says. A later deploy keeps the two secrets of step 4.
+- **`wrangler logout`** ends that access again. The Worker keeps running.
 
 ### 4. Give it its two secrets
 
@@ -75,7 +82,7 @@ Then delete the `.pem` file from Downloads, or move it to a password manager. If
 On the next weekday, shortly after 11:50 MYT:
 
 - **GitHub:** the **Actions** tab shows a **Midday price watch** run started by **sawitsense-midday-timer[bot]**.
-- **Cloudflare:** the Worker's **Logs** show `Started the midday watch on main:` with the run's link.
+- **Cloudflare:** the Worker's **Logs** show `Started the midday watch on main:` with the run's link. Its **Settings**, under **Trigger Events**, then **View events**, list its last 100 starts.
 
 Changes to the timer can take up to 15 minutes to reach Cloudflare.
 

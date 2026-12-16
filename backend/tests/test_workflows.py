@@ -148,6 +148,7 @@ def test_the_outside_timer_starts_the_watch_on_weekdays_in_time_for_noon():
 def test_the_outside_timer_has_no_web_address_and_keeps_its_key_out_of_its_file():
     config = tomllib.loads(TIMER.read_text(encoding="utf-8"))
     assert config["workers_dev"] is False
+    assert config["preview_urls"] is False
     assert config["main"] == "worker.mjs"
     assert "vars" not in config  # its two settings are Cloudflare secrets (timer/README.md)
 
