@@ -7,8 +7,10 @@ name = "sawitsense-midday-timer"
 main = "worker.mjs"
 compatibility_date = "2026-12-01"
 
-# No web address: the Worker only runs on its timer.
+# No web address: the Worker only runs on its timer. Both kinds are turned off
+# by name, so a change in Wrangler's defaults can't turn one on.
 workers_dev = false
+preview_urls = false
 
 [triggers]
 # Cloudflare runs crons in UTC and numbers weekdays from 1 = Sunday, so the

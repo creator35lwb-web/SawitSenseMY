@@ -50,32 +50,51 @@ It starts the midday watch once and prints the run's link, never the key. At a w
 From the repository folder, with `main` up to date:
 
 ```
-npx wrangler login
 cd timer
+npx wrangler login --scopes account:read user:read workers_scripts:write workers_tail:read
 npx wrangler deploy
 ```
 
-`wrangler login` opens Cloudflare in the browser; use your existing Cloudflare account. `wrangler deploy` creates the Worker **sawitsense-midday-timer** with its timer, exactly as `wrangler.toml` says.
+- **`wrangler login`** opens Cloudflare in the browser and waits 2 minutes. Use your existing Cloudflare account.
+  1. Check that the page names **Wrangler** and shows a green shield, which means Cloudflare made it.
+  2. Choose your account.
+  3. Leave the permissions as they are and select **Authorize**. With *Read only*, the deploy would fail.
+  - `--scopes` keeps it to four permissions: see your account, see your user details, change Workers, and see their logs. Without it, Wrangler asks for about 30.
+- **`wrangler deploy`** creates the Worker **sawitsense-midday-timer** with its timer, exactly as `wrangler.toml` says. A later deploy keeps the two secrets of step 4.
 
 ### 4. Give it its two secrets
 
-In Cloudflare's dashboard, go to **Workers & Pages**, then **sawitsense-midday-timer**, then **Settings**, then **Variables and Secrets**, then **Add**:
+In the same folder:
 
-| Type | Name | Value |
-|---|---|---|
-| Secret | `GITHUB_APP_CLIENT_ID` | the Client ID |
-| Secret | `GITHUB_APP_PRIVATE_KEY` | the whole `.pem` file: open it in Notepad, select all, copy, paste |
+```
+npx wrangler secret put GITHUB_APP_CLIENT_ID
+npx wrangler secret put GITHUB_APP_PRIVATE_KEY < "<path to the .pem file>"
+```
 
-Then select **Deploy**. It doesn't matter if the key's line breaks get lost in the box: the Worker reads it either way.
+- The first command asks for its value: paste the Client ID.
+- The second takes the key straight from its file. PowerShell has no `<`; use `Get-Content -Raw "<path to the .pem file>" | npx wrangler secret put GITHUB_APP_PRIVATE_KEY`.
+- **Don't paste the key into Cloudflare's dashboard.** What was pasted there on 11 Dec 2026 wasn't the whole file, and the timer couldn't sign in (K32).
 
-Then delete the `.pem` file from Downloads, or move it to a password manager. If it's lost, generate a new key on the app's page; nothing else changes.
+### 5. Check it the same day
 
-### 5. Check the first run
+1. Give it one extra start, at least 20 minutes ahead and in UTC, and listen to its log. For 20:45 MYT:
 
-On the next weekday, shortly after 11:50 MYT:
+   ```
+   npx wrangler deploy --triggers "50 3,5 * * MON-FRI" --triggers "45 12 * * MON-FRI"
+   npx wrangler tail sawitsense-midday-timer
+   ```
 
-- **GitHub:** the **Actions** tab shows a **Midday price watch** run started by **sawitsense-midday-timer[bot]**.
-- **Cloudflare:** the Worker's **Logs** show `Started the midday watch on main:` with the run's link.
+2. Within a minute of that time, the log shows `Started the midday watch on main:` with the run's link. On GitHub, the **Actions** tab shows a **Midday price watch** run started by **sawitsense-midday-timer[bot]**. After 16:00 MYT the watch checks once and stops.
+3. Remove the extra start, then sign out. The deploy must list only the times in `wrangler.toml`. The Worker keeps running.
+
+   ```
+   npx wrangler deploy
+   npx wrangler logout
+   ```
+
+4. Delete the `.pem` file for good (Shift+Delete), or move it to a password manager. If it's lost, generate a new key on the app's page; nothing else changes.
+
+On any later weekday, look shortly after 11:50 MYT. GitHub shows the watch's run, as above. In Cloudflare, the Worker's **Settings**, under **Trigger Events**, then **View events**, list its last 100 starts.
 
 Changes to the timer can take up to 15 minutes to reach Cloudflare.
 
@@ -86,7 +105,7 @@ A failed run shows in the Worker's logs, with GitHub's answer. The 13:50 run tri
 | The log says | Meaning |
 |---|---|
 | `secret … isn't set` | Step 4 is missing a secret, or its name is misspelled |
-| `isn't a PEM file` or `holds a PUBLIC KEY` | The key secret isn't the whole `.pem` file the app gave |
+| `isn't a PEM file` or `holds a PUBLIC KEY` | The key secret isn't the whole `.pem` file the app gave. Do step 4 again |
 | `401` | The Client ID and the key don't belong to the same app, or the key was deleted |
 | `404 to GET …/installation` | The app isn't installed on SawitSenseMY (step 1.6) |
 | `403 … dispatches` | The app lacks **Actions: Read and write** |
@@ -101,9 +120,9 @@ A failed run shows in the Worker's logs, with GitHub's answer. The 13:50 run tri
   2. Run `npx wrangler dev --local --test-scheduled`.
   3. In a second terminal, run `curl "http://localhost:8787/cdn-cgi/handler/scheduled"`.
   4. It passes when the first terminal shows the timer's line (`Cron …, due …`), then GitHub's `404 … Integration not found`: the Worker started, signed in and was refused because the app is made up.
-  5. Delete `.dev.vars`.
+  5. Delete `.dev.vars`. After the deploy, check it the same day (step 5 above).
 - **Stop it at once:** on GitHub, go to **Settings**, then **Applications**, then the app, then **Configure**. **Suspend** or **Uninstall** it there. Or delete the Worker in Cloudflare.
-- **A new key:** generate one on the app's page, replace the `GITHUB_APP_PRIVATE_KEY` secret, then delete the old key on the app's page.
+- **A new key:** generate one on the app's page, then do steps 3 to 5 again. When the timer has started a watch with it, delete the old key on the app's page.
 
 ## Files
 

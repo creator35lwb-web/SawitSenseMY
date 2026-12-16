@@ -10,7 +10,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ## [Unreleased]
 
 ### Added
-- **An outside timer starts the midday watch** (D37, #61). On 11 Dec 2026, the watch's first weekday, GitHub ran none of its 11 scheduled starts. A Cloudflare Worker (`timer/`) now asks GitHub to start the watch at 11:50 and 13:50 MYT on weekdays, and a run started that way begins at once. GitHub's own schedule stays as a backup. It runs once Alton has set it up (`timer/README.md`).
+- **An outside timer starts the midday watch** (D37, #61). On 11 Dec 2026, the watch's first weekday, GitHub ran none of its 11 scheduled starts. A Cloudflare Worker (`timer/`) now asks GitHub to start the watch at 11:50 and 13:50 MYT on weekdays, and a run started that way begins at once. GitHub's own schedule stays as a backup. It works since 16 Dec 2026 (`timer/README.md`).
   - It only starts the watch on `main`. It signs in as a GitHub App limited to this repository's Actions, and has no web page.
   - Its key is a Cloudflare secret, never a file in the repository.
 
@@ -21,7 +21,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 - **MPOB no longer refuses the scraper's machine** (D38, #73). On 28 Oct 2026 GitHub began running its ordinary Linux machines on Amazon's cloud as well as Microsoft's, and MPOB refuses connections from Amazon's. From 14 Nov to 16 Dec it refused 11 of the scraper's 40 runs there, including the last 8, and none of the 42 on Microsoft's, so some days' prices came late. MPOC's bot check also met 10 of those 40 runs, against 2 of the 42. The scraper and the midday watch now run on GitHub's ARM machines, which have only been seen on Microsoft's cloud. CI tests the backend on the same machine type.
-- **The outside timer starts** (D37). None of its 6 starts from 14 to 16 Dec reached GitHub. Its entry file also exported four names for the tests, and Cloudflare's runtime refuses to start a Worker like that. The entry file now exports only its handler, and a test keeps it so.
+- **The outside timer starts** (D37). None of its 6 starts from 14 to 16 Dec reached GitHub. Its entry file also exported four names for the tests, and Cloudflare's runtime refuses to start a Worker like that. The entry file now exports only its handler, and a test keeps it so. The key pasted into Cloudflare wasn't the whole file either: a new one went there straight from its file, and at its next start, on 16 Dec at 20:45 MYT, the timer started the watch.
 
 ## [0.8.0] - 2026-11-13
 
