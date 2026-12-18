@@ -1,7 +1,7 @@
 {
   "consecutive_failures": 0,
-  "last_success": "2026-12-19T02:50:29.003038+08:00",
+  "last_success": "2026-12-19T07:38:15.395736+08:00",
   "last_failure": "2026-12-16T11:59:10.532798+08:00",
-  "total_runs": 467,
+  "total_runs": 468,
   "last_error": "No CPO or MPOB FFB price this run; last good snapshot kept"
 }
