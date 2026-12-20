@@ -94,7 +94,7 @@ npx wrangler secret put GITHUB_APP_PRIVATE_KEY < "<path to the .pem file>"
 
 4. Delete the `.pem` file for good (Shift+Delete), or move it to a password manager. If it's lost, generate a new key on the app's page; nothing else changes.
 
-On any later weekday, look shortly after 11:50 MYT. GitHub shows the watch's run, as above. In Cloudflare, the Worker's **Settings**, under **Trigger Events**, then **View events**, list its last 100 starts.
+On any later weekday, look shortly after 11:50 MYT. GitHub shows the watch's run, as above. Only one watch runs at a time, so if another is already running, the timer's run shows as waiting, then runs when the first has finished. It shows *cancelled* if a later start took its place in the queue. Either way, a watch was on duty. In Cloudflare, the Worker's **Settings**, under **Trigger Events**, then **View events**, list its last 100 starts.
 
 Changes to the timer can take up to 15 minutes to reach Cloudflare.
 
