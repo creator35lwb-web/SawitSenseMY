@@ -2,10 +2,12 @@
 
 **This file is the single source of truth for the project's current state.** SS (Claude Code) maintains it and updates it at the end of every working session.
 
-**Last updated:** 20 December 2026, 16:30 MYT (the outside timer's first two weekdays: it started the midday watch at 11:50 and 13:50 on 17 and 18 Dec, and MPOB's price was live at 12:14 and 11:55; MPOB's price was live by 16:00 on 4 of the midday watch's first 6 trading days; every run since 16 Dec succeeded, all on Azure) · SS (Claude Code)
+**Last updated:** 20 December 2026 · T (Codex) · Team registration, privacy rules and [next steps for SS](.macp/handoffs/20261220_T_team.md).
+
+**Latest operations check:** 20 December 2026, 16:30 MYT (the outside timer's first two weekdays: it started the midday watch at 11:50 and 13:50 on 17 and 18 Dec, and MPOB's price was live at 12:14 and 11:55; MPOB's price was live by 16:00 on 4 of the midday watch's first 6 trading days; every run since 16 Dec succeeded, all on Azure) · SS (Claude Code)
 
 > **Next session starts here:**
-> 1. Read the newest handoff, `.macp/handoffs/20261220_SS_timer-first-days.md`.
+> 1. Read [T's team handoff](.macp/handoffs/20261220_T_team.md) and [SS's timer results](.macp/handoffs/20261220_SS_timer-first-days.md). SS owns the next revision of its Genesis prompt. Follow the A–D sequence below.
 > 2. Routine checks:
 >    - open issues and PRs. Close an alert issue as soon as its cause is known;
 >    - `gh api repos/creator35lwb-web/SawitSenseMY/dependabot/alerts?state=open`;
@@ -37,7 +39,7 @@
 | Data mode | **MPOB's official price (since v0.4.0, 23 Oct; D22).** Each region's price per 1% OER is MPOB's daily FFB reference price at the mill gate, read from [MPOB's public PDF](https://price.mpob.gov.my/pdf/daily/ffb/2026-11-11) ([ADR-002](docs/ADR-002-mpob-official-daily-price.md)). The earlier estimate, CPO × 0.01 × 0.93, was 6–11% too low in Peninsular Malaysia and 1–6% too high in Sabah and Sarawak (K25). |
 | Live site freshness | **Weaker since mid-November: GitHub starts fewer of the scraper's runs (K29).** The schedule asks for a check every 2 hours (D13). From 14 Nov to 10 Dec GitHub started 68 of the 320 slots, 2.55 a day (3.75 a day from 24 Oct to 12 Nov), a median 8 h 49 min apart and 28 h 15 min at most. The live site's freshness badge was GREEN 62% of the time, AMBER 31% and RED 7% (24 Oct – 12 Nov, measured the same way: 80%, 17%, 2%). MPOB's price for each trading day reached the site a median 5.3 h after MPOB's noon update (0.2–11.1 h), against 2.7 h before. It was live by 16:00 on 7 of 19 trading days, and 9 Dec's price was never the dashboard's (#61). The first run after noon found the new price every time; the wait is for GitHub to start a run. The midday watch (D33, #62) is live from 11 Dec, the first weekday after it merged. On that day GitHub ran none of its 11 scheduled starts; an outside timer to start it is D37. **11–16 Dec:** GitHub started 8 of the scraper's 64 slots, and MPOB refused 7 of the 15 runs, because their machines were on Amazon's cloud (K30; D38, #74). **17–20 Dec:** with the timer, MPOB's price was live by 12:14 on both trading days; GitHub started 15 of the scraper's slots between Wednesday night and Sunday afternoon, about 4 a day, all on Azure and all successful. MPOB's price was live by 16:00 on 4 of the watch's first 6 trading days. The freshness watchdog runs on the same scheduler, so it missed a 28-hour gap on 2–3 Dec. |
 | Data pipeline | The scraper runs every 2 hours, every day (since #21, D13) and dispatches a deploy after each data commit. On weekdays a midday watch dispatches it as soon as MPOB publishes (D33, #62, from 11 Dec). An outside timer on Cloudflare starts the watch at 11:50 and 13:50 MYT, because GitHub drops most scheduled runs (D37, #70; set up on 11 Dec, working since 16 Dec after two fixes, K31 and K32). The scraper and the watch run on GitHub's ARM machines, because MPOB refuses Amazon's cloud (D38, #74). Supply chain: 17 hash-locked packages, wheels only, checked weekly for known vulnerabilities (D19). |
-| Active agent | SS (Claude Code), the sole active agent. Alton merges every PR. |
+| Active team | SS (Claude Code) leads maintenance. T (Codex) provides independent CTO review. Both report to Alton, who merges every PR. |
 
 ### Verified in production on 30 Sep 2026
 - The live `latest.json` matches `main`: the snapshot scraped at 15:09 MYT.
@@ -368,7 +370,7 @@ Speed was measured on an emulated phone (412 px wide, CPU slowed 4×) loading th
 
 | PR | What it does |
 |----|--------------|
-| This PR | Records of 17–20 Dec: the timer's first two weekdays, #61's count at 4 of 6, and why 15 and 16 Dec were luck. `timer/README.md` says what a waiting or cancelled run means. #75 merged on 16 Dec |
+| This PR | Register T, add T's Genesis prompt and hand off SS's own prompt revision. #76 merged on 20 Dec. |
 
 ---
 
@@ -459,8 +461,15 @@ Speed was measured on an emulated phone (412 px wide, CPU slowed 4×) loading th
 | D36 | **SonarCloud's last code smell is in the file `AGENTS.md` freezes.** S1192 in `scrapers/mpob_bepi.py`: `"MPOB BEPI"` is written three times, as the `source` default of three dataclasses of the legacy BEPI scraper. It is not part of the formula, but `AGENTS.md` says of that file: "This is the math layer; don't refactor it." Two ways to clear it: (1) mark the issue *Accepted* in SonarCloud, with that rule as the reason; (2) allow a one-line exception, so the three defaults share a constant | **Decided: (1), accept** (Alton, 11 Dec). SS marked it *Accepted* through the SonarCloud MCP with that reason; SonarCloud on `main` now shows 0 open issues |
 | D37 | **Start the midday watch from outside GitHub (#61's outside timer).** The watch (D33) needs one start between late morning and 16:00 MYT. On its first weekday, 11 Dec, GitHub ran none of its 11 scheduled starts, and 1 of the repository's 22. Started by hand, it worked: dispatched runs start at once; only GitHub's timetable fails. The outside timer would only dispatch `midday_watch.yml` on `main`, at about 11:50 and 13:30 MYT on weekdays. All the logic stays in the repository and its tests. A dispatch needs a key with *Actions: write* on this repository only, kept by the timer. That key could start or cancel this repository's workflows, but not change its code or data. (1) **#61's design:** a Cloudflare Worker with a Cron Trigger and a GitHub App's key. It needs a free Cloudflare account and a GitHub App, which only Alton can create (about 30–45 minutes with SS's steps); SS writes the Worker and its tests in a PR. Nothing expires, and no token acts as Alton. (2) **A Google Apps Script** in Alton's Google account, with a fine-grained GitHub token. No new account and about 15 minutes, but the token acts as Alton and expires on a date he sets. (3) **Wait for the 10-day count** (to about 24 Dec), as planned, and lose the days no watch starts meanwhile | **Approved: (1)** (Alton, 11 Dec). **Built in #70, merged and set up on 11 Dec** (`timer/`): a Worker with no packages and no web page. On weekdays at 11:50 and 13:50 MYT it asks GitHub for a token for this repository's Actions only, then dispatches the watch on `main`. Times are `50 3,5 * * MON-FRI`: Cloudflare numbers weekdays from 1 = Sunday, so `1-5` would have meant Sunday to Thursday. 16 Node tests in CI, plus 2 backend tests that check the timer against the watch. SonarCloud's first pass found 3 taint issues (an installation ID from GitHub's answer put in a URL, GitHub's run link logged); they are fixed in code: IDs must be whole numbers, and the logged link is built from the run's ID. Signing in takes about 1 ms of CPU against the free plan's 10 ms. It goes in Alton's existing Cloudflare account, and is live once he has followed `timer/README.md`. Until then, Alton can start the watch on a weekday from GitHub's Actions tab (*Midday price watch*, *Run workflow*) any time after 11:00 MYT. **The first version didn't start in Cloudflare's runtime (K31):** none of its 6 starts from 14 to 16 Dec reached GitHub. Fixed in #74 and deployed on 16 Dec. What was pasted as its key on 11 Dec wasn't the whole file either (K32). With a new one, Cloudflare's start at 20:45 MYT that evening started the watch. **Its first weekdays, 17 and 18 Dec:** all 4 starts reached GitHub, and the 11:50 ones put MPOB's price live at 12:14 and 11:55 |
 | D38 | **Keep the jobs that read MPOB off Amazon's cloud.** Since 28 Oct 2026 GitHub runs its ordinary Linux machines (`ubuntu-24.04`) on Amazon's cloud or Microsoft's, whichever is free, and MPOB refuses connections from Amazon's (K30). It refuses the network, before any request is sent, so it isn't aimed at SawitSense, whose requests carry its name and address. (1) **GitHub's ARM machines, `ubuntu-24.04-arm`:** the same Ubuntu and the same locked packages, free for public repositories. All 25 test machines were on Azure, and GitHub's public image templates have an Amazon build only for the ordinary Ubuntu 24.04 and 26.04. Its docs don't promise that ARM stays on Azure; if it moves, the alert says where to look. (2) **Pass the job on until MPOB accepts a machine.** SS built this first and dropped it: in a test of 10 machines at once, MPOB refused 9, so it runs on luck and adds steps to the workflow that writes the data. (3) **Windows machines,** which GitHub's docs keep out of the mix by name. A bigger change to the workflows' scripts; the fallback if ARM moves. (4) `ubuntu-22.04` was on Azure too, but GitHub retires it on 17 April 2027 | **Approved: (1)** (Alton, 16 Dec, by merging #74). The scraper and the midday watch moved, and CI's backend tests with them, so the locked packages are proven there first. The first scraper run on `main` since then (49772615666, 16 Dec, 18:14 MYT) was on Azure and read every source with no warnings |
+| D39 | Register T (Codex) for independent CTO review alongside SS (Claude Code), who leads maintenance. Each authors its own Genesis prompt. | Requested by Alton on 20 Dec. T v1.0 and registry changes in this PR. SS owns the follow-up revision of v1.1. |
 
 ---
+
+## Team and next cycle
+
+**20 December 2026 · T (Codex).** Alton requested T's registration and a follow-up Genesis revision by SS. The [registry](.macp/agents.json) governs current roles while SS updates v1.1. Keep private files outside the public checkout and cloud-synced folders.
+
+In order, **A** complete the original ten-trading-day review for #61, **B** retain GitHub's backup and check its coverage, **C** implement independent 16:00 MYT verification and alerting, **D** evaluate net offer comparisons and negotiation outcomes with growers. See the [handoff and acceptance checks](.macp/handoffs/20261220_T_team.md).
 
 ## Backlog
 
@@ -488,7 +497,7 @@ Headless Chrome's plain `--window-size` is clamped to about 500 px wide on Windo
 | Record | Location |
 |--------|----------|
 | Agent registry | [.macp/agents.json](.macp/agents.json) |
-| Active agent's Genesis | [SS_Claude_Code_Genesis_Master_Prompt_v1.1.md](SS_Claude_Code_Genesis_Master_Prompt_v1.1.md) |
+| Genesis prompts | [SS v1.1](SS_Claude_Code_Genesis_Master_Prompt_v1.1.md) · [T v1.0](T_Codex_Genesis_Master_Prompt_v1.0.md) |
 | Earlier Genesis docs | [QQ (Qoder)](QQ_Genesis_Master_Prompt_v1.0.md), [QQ (Perplexity)](QQ_Perplexity_Genesis_Master_Prompt_v1.0.md) |
 | Handoffs | [.macp/handoffs/](.macp/handoffs/), one file each; April–May 2026 are in [.macp/handoffs.json](.macp/handoffs.json) |
 | Reasoning logs | [.macp/reasoning/](.macp/reasoning/) |
