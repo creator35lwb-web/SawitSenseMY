@@ -1,6 +1,6 @@
 {
-  "scraped_at": "2026-12-25T01:13:39.879093+08:00",
-  "updated_at": "2026-12-25T01:13:39.879278+08:00",
+  "scraped_at": "2026-12-25T06:47:38.594199+08:00",
+  "updated_at": "2026-12-25T06:47:38.594512+08:00",
   "success": true,
   "data_source_version": "0.4-mpob-daily",
   "formula_status": "OFFICIAL",
@@ -12,7 +12,7 @@
     "price_myr_per_tonne": 4727.0,
     "source": "MPOC Daily Palm Oil Prices",
     "source_url": "https://mpoc.org.my/daily-palm-oil-prices/",
-    "scraped_at": "2026-12-25T01:13:25.777052+08:00"
+    "scraped_at": "2026-12-25T06:47:32.252896+08:00"
   },
   "ffb": {
     "date": "2026-12-24",
