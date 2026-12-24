@@ -1,15 +1,15 @@
 # AGENTS.md — SawitSenseMY
 
-## Active Agent
+## Active team
 
-**SS (Claude Code)**, CTO & Lead Maintainer, is the only active agent and reports to Alton (Founder, Human Orchestrator). See `SS_Claude_Code_Genesis_Master_Prompt_v1.1.md`; the full registry is in `.macp/agents.json`.
+**Alton** is the Founder and Human Orchestrator. Two peers report to him. [SS (Claude Code)](SS_Claude_Code_Genesis_Master_Prompt_v1.1.md) leads maintenance, implementation and incident response. [T (Codex)](T_Codex_Genesis_Master_Prompt_v1.0.md) provides independent CTO review, verifies outcomes and coordinates technical recommendations. Alton resolves disagreements and merges. Use the [registry](.macp/agents.json) for current roles where older prompts differ.
 
 ## Session Protocol
 
 1. **Start:** Read this file, then `PROJECT_STATUS.md`, then the newest handoff in `.macp/handoffs/`. Check open Issues (`scraper-alert`, `deploy-alert`, `freshness-alert`, `feedback-alert`, `security-alert`) and open PRs.
 2. **Work:** Branch, diagnose before patching, test.
 3. **Land:** Open a pull request. CI must pass. Alton reviews and merges. Agents never push to `main` and never merge. GitHub deletes the PR's branch after the merge (D12), so run `git fetch --prune` and start the next change from a fresh branch off `main`.
-4. **End:** Update `PROJECT_STATUS.md`. Write a handoff in `.macp/handoffs/YYYYMMDD_SS_<topic>.md` and a reasoning log in `.macp/reasoning/YYYYMMDD_SS_<topic>.md`.
+4. **End:** Update `PROJECT_STATUS.md`. Use `YYYYMMDD_<agent>_<topic>.md` in both `.macp/handoffs/` and `.macp/reasoning/`, signing as the actual author (`SS` or `T`). Record the decision, evidence, limits and next owner. Each agent revises its own Genesis prompt.
 
 Handoffs up to 21 May 2026 are archived in `.macp/handoffs.json`.
 
@@ -88,9 +88,11 @@ The indicative `CPO x 0.01 x 0.93` (ADR-001) is retired: against MPOB's price it
 
 This public repo is the project's single source of truth, so never commit:
 
-- credentials (they belong in GitHub Actions secrets)
+- credentials (use GitHub Actions secrets or Cloudflare Worker secrets for the service that needs them)
 - personal data about smallholders, dealers or mills
 - private notes
+
+Keep private working files, receipts, journal exports and raw feedback outside the checkout and cloud-synced folders. Ask Alton before accessing private files. Use invented examples in tests and documentation. Apply the same privacy check to issues, PR descriptions, logs, screenshots and commit messages. Git ignore rules only reduce accidental staging.
 
 Only the scraper writes to `backend/data/`.
 

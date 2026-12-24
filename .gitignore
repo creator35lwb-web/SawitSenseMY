@@ -16,7 +16,7 @@ firebase-sa-key.json
 service-account*.json
 
 # Credentials — this public repo is the project's single source of truth;
-# secrets belong in GitHub Actions secrets, never in files here.
+# runtime secrets belong in GitHub Actions or Cloudflare.
 .env.*
 !.env.example
 *.key
@@ -32,6 +32,10 @@ node_modules/
 
 # Local AI-assistant settings
 .claude/settings.local.json
+
+# Guard against accidentally staging journal exports or private MACP notes.
+sawitsense-sales-*.csv
+/.macp/private/
 
 # IDE
 .idea/
