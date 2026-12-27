@@ -76,7 +76,10 @@ void main() {
           home: Scaffold(
             body: FfbSourceLine(
                 snapshot: PriceSnapshot(
-                    scrapedAt: now.toIso8601String(), updatedAt: '', ffb: ffb),
+                    scrapedAt: now.toIso8601String(),
+                    updatedAt: '',
+                    success: true,
+                    ffb: ffb),
                 ffb: ffb,
                 now: now),
           ),
