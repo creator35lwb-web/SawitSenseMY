@@ -169,3 +169,28 @@ def test_the_jobs_that_read_mpob_stay_off_amazons_cloud(name):
 def test_ci_tests_the_backend_on_the_scrapers_machine_type():
     # The scraper's hash-locked packages must install there, or it can't run.
     assert _machines("ci")[0] == _machines("scraper_cron")[0]
+
+
+def test_the_scraper_tells_the_deploy_which_commit_it_pushed():
+    # K33: on 21 Dec 2026 a dispatch made 3 s after the push was recorded
+    # against the previous head of main, and the deploy published older data.
+    workflow = (WORKFLOWS / "scraper_cron.yml").read_text(encoding="utf-8")
+    assert 'echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"' in workflow
+    assert "PUSHED: ${{ steps.commit.outputs.sha }}" in workflow
+    assert '--ref main -f revision="$PUSHED"' in workflow
+
+
+def test_the_deploy_builds_the_pushed_commit_and_checks_the_live_site():
+    workflow = (WORKFLOWS / "deploy_web.yml").read_text(encoding="utf-8")
+    build = workflow.split("\n  build:\n", 1)[1].split("\n  deploy:\n", 1)[0]
+    # The branch's newest commit, with enough history to see the pushed one in it.
+    assert "ref: ${{ github.ref }}" in build
+    assert "fetch-depth: 50" in build
+    assert build.index('monitor.deploy_check revision "$REVISION"') < build.index("flutter build web")
+    verify = workflow.split("\n  verify:\n", 1)[1].split("\n  alert:\n", 1)[0]
+    assert "needs: [build, deploy]" in verify
+    assert 'monitor.deploy_check live "$BUILT"' in verify
+    # A mismatch that remains reaches the deploy-alert issue.
+    alert = workflow.split("\n  alert:\n", 1)[1]
+    assert "needs: [build, deploy, verify]" in alert
+    assert "if: failure()" in alert
