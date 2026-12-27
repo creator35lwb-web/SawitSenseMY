@@ -10,7 +10,9 @@
 # Author: QQ (Qoder CSO)
 # Patch: SS (Claude Code), Sep 2026 — redeploy when this file changes, and
 # open an alert issue when a deploy fails. Oct 2026 — write permissions only
-# on the job that needs them (SonarCloud S8233).
+# on the job that needs them (SonarCloud S8233). Dec 2026 — build the commit
+# the scraper pushed, and check the live site serves it (K33,
+# backend/monitor/deploy_check.py).
 
 name: Deploy Flutter Web to GitHub Pages
 
@@ -22,6 +24,11 @@ on:
       - 'backend/data/**'
       - '.github/workflows/deploy_web.yml'
   workflow_dispatch:
+    inputs:
+      revision:
+        description: 'Commit the build must hold (the scraper passes the one it pushed)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -36,8 +43,32 @@ jobs:
     permissions:
       contents: read
       pages: read  # configure-pages reads the Pages settings
+    outputs:
+      scraped_at: ${{ steps.data.outputs.scraped_at }}
     steps:
+      # The branch's newest commit, not the one GitHub recorded for the run:
+      # a dispatch made seconds after a push can be recorded against the
+      # previous head of main (K33, 11 Nov and 21 Dec 2026).
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 50
+
+      - name: Build the commit the scraper pushed
+        if: github.event_name == 'workflow_dispatch' && inputs.revision != ''
+        working-directory: backend
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: python3 -m monitor.deploy_check revision "$REVISION"
+
+      - name: Note the snapshot this build holds
+        id: data
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'EOF'
+          import json
+          with open("backend/data/latest.json", encoding="utf-8") as f:
+              print("scraped_at=" + json.load(f)["scraped_at"])
+          EOF
 
       - name: Setup Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -86,10 +117,27 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v5
 
+  verify:
+    name: Check the live site serves this build's data
+    runs-on: ubuntu-24.04
+    needs: [build, deploy]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: backend/monitor
+
+      - name: The live latest.json is this build's snapshot, or a newer one (K33)
+        working-directory: backend
+        env:
+          BUILT: ${{ needs.build.outputs.scraped_at }}
+        run: python3 -m monitor.deploy_check live "$BUILT"
+
   alert:
     name: Open alert issue on failure
     runs-on: ubuntu-24.04
-    needs: [build, deploy]
+    needs: [build, deploy, verify]
     if: failure()
     permissions:
       issues: write

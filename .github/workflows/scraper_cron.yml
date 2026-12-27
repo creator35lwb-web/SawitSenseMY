@@ -79,6 +79,7 @@ jobs:
           for attempt in 1 2 3; do
             if git push; then
               echo "committed=true" >> "$GITHUB_OUTPUT"
+              echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             echo "Push attempt ${attempt} failed; retrying."
@@ -92,10 +93,14 @@ jobs:
         # Pushes made with GITHUB_TOKEN never start other workflows, so the
         # `push` trigger in deploy_web.yml cannot fire for these bot commits;
         # workflow_dispatch is the documented exception.
+        # The deploy is told which commit it must build: GitHub can record a
+        # dispatch made seconds after a push against the previous head of
+        # main, and that deploy would publish the older data (K33).
         if: steps.commit.outputs.committed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy_web.yml --repo "${{ github.repository }}" --ref main
+          PUSHED: ${{ steps.commit.outputs.sha }}
+        run: gh workflow run deploy_web.yml --repo "${{ github.repository }}" --ref main -f revision="$PUSHED"
 
       - name: Check data-quality warnings
         # run_scraper.py lists self-check problems (e.g. OER figures that
