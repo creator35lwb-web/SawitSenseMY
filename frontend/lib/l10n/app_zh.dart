@@ -43,6 +43,11 @@ const Map<String, String> zhStrings = {
 
   // MPOB 每日鲜果串参考价，厂门价（D22）
   'ffb_official_source': 'MPOB 每日参考价，{date}',
+  // Why the price is from an earlier day (D41)
+  'ffb_day_weekend': 'MPOB 周末不公布价格。这是上一个交易日的价格。',
+  'ffb_day_before_noon': 'MPOB 约在中午 12 点公布今天的价格。在此之前，这是上一个交易日的价格。',
+  'ffb_day_not_yet': 'MPOB 尚未公布今天的价格，或今天是公共假期。',
+  'ffb_day_unreadable': '目前无法读取 MPOB 网站。这是它最近公布的价格及其日期。',
   'source_mpob': 'MPOB 厂门价',
   'note_miri_bintulu': '美里和民都鲁',
   'dealer_note': 'MPOB 的价格是厂门价。收购商通常会付得低一些，以支付运输费和他们的利润。',

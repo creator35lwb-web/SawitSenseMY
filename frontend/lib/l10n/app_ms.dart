@@ -43,6 +43,18 @@ const Map<String, String> msStrings = {
 
   // Harga panduan harian BTS MPOB, di pintu kilang (D22)
   'ffb_official_source': 'Harga panduan harian MPOB, {date}',
+  // Why the price is from an earlier day (D41)
+  'ffb_day_weekend':
+      'MPOB tidak menerbitkan harga pada hujung minggu. Ini harga hari dagangan '
+      'terakhir.',
+  'ffb_day_before_noon':
+      'MPOB menerbitkan harga hari ini sekitar tengah hari. Sehingga itu, ini '
+      'harga hari dagangan terakhir.',
+  'ffb_day_not_yet':
+      'MPOB belum menerbitkan harga hari ini, atau hari ini cuti umum.',
+  'ffb_day_unreadable':
+      'Laman web MPOB tidak dapat dibaca buat masa ini. Ini harga terakhirnya, '
+      'bersama tarikhnya.',
   'source_mpob': 'MPOB, di pintu kilang',
   'note_miri_bintulu': 'Miri dan Bintulu',
   'dealer_note':
