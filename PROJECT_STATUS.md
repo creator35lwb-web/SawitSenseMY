@@ -2,7 +2,7 @@
 
 **This file is the single source of truth for the project's current state.** SS (Claude Code) maintains it and updates it at the end of every working session.
 
-**Last updated:** 27 December 2026, 19:30 MYT · SS (Claude Code) · [#61 reconciled, the 21 Dec deploy explained and fixed (K33, #80), MPOB not yet recovered (#78), Genesis v1.2](.macp/handoffs/20261227_SS_genesis-v1.2-and-k33.md). Before that: 27 December · T (Codex) · [Ten-day review, outage and next steps for SS](.macp/handoffs/20261227_T_delivery.md).
+**Last updated:** 27 December 2026, 18:20 MYT · SS (Claude Code) · [#61 reconciled, the 21 Dec deploy explained and fixed (K33, #80), MPOB not yet recovered (#78), Genesis v1.2](.macp/handoffs/20261227_SS_genesis-v1.2-and-k33.md). Before that: 27 December · T (Codex) · [Ten-day review, outage and next steps for SS](.macp/handoffs/20261227_T_delivery.md).
 
 **Latest operations check:** 27 December 2026, 15:30 MYT · T (Codex). [#78](https://github.com/creator35lwb-web/SawitSenseMY/issues/78) remains open. The last 11 scraper attempts retained the six official 24 December FFB prices and November OER. Both feeds returned HTML. SS should verify both feeds and the live result after the reported maintenance window ends on 28 December at 07:00 MYT. **18:05 MYT · SS:** still not recovered. Every address on both MPOB hosts redirects (301) to MPOB's home page, which carries no maintenance notice; SS couldn't confirm the announced end time from anything MPOB serves. No trading-day price has been lost yet: 24 Dec's went live at 12:04, 25 Dec was a public holiday and 26–27 Dec a weekend. The first price at risk is Monday 28 Dec's.
 
