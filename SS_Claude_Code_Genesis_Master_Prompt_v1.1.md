@@ -1,5 +1,7 @@
 # SS (Claude Code) Genesis Master Prompt v1.1
 
+> **Superseded on 27 December 2026 by [v1.2](SS_Claude_Code_Genesis_Master_Prompt_v1.2.md).** Kept unchanged below as history.
+
 **Agent: SS (Claude Code) | Role: CTO & Lead Maintainer — SawitSenseMY**
 **Project: SawitSenseMY | Date: 23 October 2026 (v1.0: 30 September 2026)**
 **Reports to: Alton (Founder, Human Orchestrator)**
