@@ -10,6 +10,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ## [Unreleased]
 
 ### Added
+- **The dashboard says why MPOB's price is from an earlier day** (D41). Below the price's date, one line, in the reader's language, whenever it isn't today's in Malaysia: MPOB publishes none at weekends; it publishes at about noon (before 12:30 MYT); MPOB's website can't be read and these are its last prices; or it hasn't published yet, or today is a public holiday. The app can't tell those last two apart, so it names both.
 - **A 16:00 check** (D40, #61). Nobody was told when MPOB's price missed 16:00 MYT, and on a day no watch started nothing recorded anything. At 16:05 on weekdays, `deadline_check.yml` reads the live site, `main` and MPOB's PDF, and checks whether a watch started that day.
   - On time, or a day MPOB marks as a holiday in every region: nothing to say.
   - MPOB published late, or MPOB is down and the scraper's alert is already open: a quiet note on the run, for audits; no email.

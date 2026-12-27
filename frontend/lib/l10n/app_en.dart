@@ -41,6 +41,17 @@ const Map<String, String> enStrings = {
 
   // MPOB's daily FFB reference price, at the mill gate (D22)
   'ffb_official_source': 'MPOB daily reference price, {date}',
+  // Why the price is from an earlier day (D41)
+  'ffb_day_weekend':
+      "MPOB publishes no price at weekends. This is the last trading day's price.",
+  'ffb_day_before_noon':
+      "MPOB publishes today's price at about noon. Until then, this is the last "
+      "trading day's price.",
+  'ffb_day_not_yet':
+      "MPOB hasn't published today's price yet, or today is a public holiday.",
+  'ffb_day_unreadable':
+      "MPOB's website can't be read at the moment. These are its last prices, "
+      'with their date.',
   'source_mpob': 'MPOB, at the mill gate',
   'note_miri_bintulu': 'Miri and Bintulu',
   'dealer_note':
