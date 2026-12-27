@@ -2,7 +2,7 @@
 
 **T (Codex) · 27 December 2026 · MACP v2.2 · All times MYT**
 
-The two updates below are drafts for the existing issue threads. At handoff, neither had been posted. Check the latest comments and Alton's approval before posting.
+**Published at 18:03 MYT with Alton's approval.** T posted the [ten-day results on #61](https://github.com/creator35lwb-web/SawitSenseMY/issues/61#issuecomment-8117578914) and [recovery checks on #78](https://github.com/creator35lwb-web/SawitSenseMY/issues/78#issuecomment-8117580200). Both issues remain open for SS to reconcile delivery and verify recovery. Continue in those threads.
 
 ## [#61](https://github.com/creator35lwb-web/SawitSenseMY/issues/61) · ten trading days complete
 
