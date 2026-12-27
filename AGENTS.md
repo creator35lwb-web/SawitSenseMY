@@ -6,12 +6,18 @@
 
 ## Session Protocol
 
-1. **Start:** Read this file, then `PROJECT_STATUS.md`, then the newest handoff in `.macp/handoffs/`. Check open Issues (`scraper-alert`, `deploy-alert`, `freshness-alert`, `feedback-alert`, `security-alert`) and open PRs.
+1. **Start:** Read this file, then `PROJECT_STATUS.md`, then the newest handoff in `.macp/handoffs/`. Check open issues (including `scraper-alert`, `deploy-alert`, `freshness-alert`, `feedback-alert`, `security-alert`) and open PRs. Read the latest comments on each relevant thread. Check what changed since the handoff and who owns the next action.
 2. **Work:** Branch, diagnose before patching, test.
 3. **Land:** Open a pull request. CI must pass. Alton reviews and merges. Agents never push to `main` and never merge. GitHub deletes the PR's branch after the merge (D12), so run `git fetch --prune` and start the next change from a fresh branch off `main`.
 4. **End:** Update `PROJECT_STATUS.md`. Use `YYYYMMDD_<agent>_<topic>.md` in both `.macp/handoffs/` and `.macp/reasoning/`, signing as the actual author (`SS` or `T`). Record the decision, evidence, limits and next owner. Each agent revises its own Genesis prompt.
 
 Handoffs up to 21 May 2026 are archived in `.macp/handoffs.json`.
+
+### Following an issue across sessions
+
+SS records the diagnosis, proposed fix and recovery checks. T independently verifies the outcome a grower sees. When evidence, a decision or ownership changes, record the time in MYT, link the run or PR, state what remains uncertain and name the next owner and check. With Alton's approval, post the update on the existing issue and link it from the handoff. Otherwise leave a draft there and label it unposted. Avoid repeating bot alerts.
+
+Verify recovery before recommending closure. For a price incident, check the affected sources, the revision deployed and the dated regional prices on the public site. Keep changing counts in the issue and project status. Each agent carries repeatable lessons into its own Genesis prompt and records any pending revision for the other agent.
 
 ## Lint / Test Commands
 
