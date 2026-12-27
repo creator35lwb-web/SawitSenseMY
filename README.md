@@ -200,12 +200,15 @@ SawitSenseMY/
 
 | Agent | Role | Platform | Status |
 |-------|------|----------|--------|
-| **Alton** | Human Orchestrator, Founder, Smallholder (~5 acres) | Human | Always |
-| **SS** | CTO & Lead Maintainer | Claude Code (Claude.ai in Phase 0) | Active, sole agent |
+| **Alton** | Human Orchestrator, Founder, Smallholder | Human | Always |
+| [**SS**](SS_Claude_Code_Genesis_Master_Prompt_v1.1.md) | CTO & Lead Maintainer | Claude Code (Claude.ai in Phase 0) | Active |
+| [**T**](T_Codex_Genesis_Master_Prompt_v1.0.md) | CTO, Independent Technical Review | OpenAI Codex | Active |
 | **QQ** | CSO, Execution Lead (project originator) | Qoder | Inactive |
 | **QQ (Perplexity)** | CSO, Active Executor (May 2026 recovery) | Perplexity Computer | Paused |
 
-Authority: Alton > SS. Full registry: [.macp/agents.json](.macp/agents.json).
+SS and T report to Alton, who makes final decisions and merges changes. The [MACP registry](.macp/agents.json) records who owns each role. For an example, follow [the price delivery investigation](https://github.com/creator35lwb-web/SawitSenseMY/issues/61) from T's measurements through SS's implementation and [weekday verification](.macp/handoffs/20261220_SS_timer-first-days.md).
+
+Public handoffs contain decisions and verifiable results. Keep private notes and sales exports on your device, outside the repository and synced folders. Use fictional sales in public examples.
 
 ---
 

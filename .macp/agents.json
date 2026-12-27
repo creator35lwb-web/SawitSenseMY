@@ -8,7 +8,7 @@
       "nature": "Human",
       "role": "Human Orchestrator, Founder",
       "authority": "Absolute",
-      "domain": "Oil Palm Smallholder (~5 acres), Product Vision, Strategic Direction",
+      "domain": "Smallholder perspective, product vision and strategic direction",
       "platform": "Human",
       "ecosystem_note": "Founder of the wider YSenseAI ecosystem; coordinates with peer collaborators (CIO/XV, COO/AY, CTO/T, SS, etc.) on YSenseAI's other projects. Within SawitSenseMY, Alton's authority is absolute and unmediated."
     },
@@ -19,7 +19,7 @@
       "role": "CTO & Lead Maintainer",
       "status": "active",
       "authority": "Delegated",
-      "domain": "Sole active agent: debugging, maintenance and improvement across scraper, frontend and CI; steward of the project's single source of truth (PROJECT_STATUS.md, .macp/ records, ADRs, CHANGELOG, README)",
+      "domain": "Lead maintainer for the scraper, app, timer, CI and incident response. Stewards project records and owns revisions to the SS Genesis prompt.",
       "platform": "Claude Code (local CLI)",
       "genesis_doc": "SS_Claude_Code_Genesis_Master_Prompt_v1.1.md",
       "first_session": "2026-04-12",
@@ -28,6 +28,22 @@
       "lineage_note": "Same identity as the Phase 0 SS (Claude.ai), now on Claude Code. Took over active execution on 2026-09-30, when Alton paused the Perplexity Computer subscription and made Claude Code the only development platform.",
       "identity_note": "In Alton's other YSenseAI projects Claude Code works as RNA. Within SawitSenseMY it works only as SS (Alton's decision, 2026-09-30); neither identity signs for the other.",
       "change_policy": "Every change goes through a pull request with passing CI. Alton reviews and merges; SS never pushes to main or merges."
+    },
+    {
+      "id": "T",
+      "name": "T (Codex)",
+      "nature": "AI-Generated",
+      "role": "CTO, Independent Technical Review",
+      "status": "active",
+      "authority": "Delegated",
+      "domain": "Architecture, reliability, verification of grower outcomes, privacy review and MACP coordination with SS.",
+      "platform": "OpenAI Codex",
+      "genesis_doc": "T_Codex_Genesis_Master_Prompt_v1.0.md",
+      "first_session": "2026-12-10",
+      "first_contribution": "Issue #61, official price delivery by 16:00 MYT",
+      "registered": "2026-12-20",
+      "active": true,
+      "change_policy": "Report to Alton. Sign as T. Coordinate ownership with SS. Submit changes by PR with passing CI. Only Alton merges."
     },
     {
       "id": "QQ",
@@ -61,7 +77,7 @@
       "lineage_note": "Took over the active-execution CSO role from QQ (Qoder) on 2026-05-21 when MPOB's BEPI restructure broke the data pipeline. Same agent family, different platform."
     }
   ],
-  "authority_hierarchy": "Alton > SS (Claude Code, sole active agent). QQ (Qoder, originator) and QQ (Perplexity, paused) are inactive; Alton may reactivate either.",
-  "ecosystem_peers_not_in_hierarchy": "CIO/XV, COO/AY, CTO/T \u2014 YSenseAI ecosystem peers operating primarily on Alton's other projects. NOT in SawitSenseMY's authority chain. Coordinate as peers when Alton instructs.",
-  "session_isolation": "SawitSenseMY work runs in Claude Code sessions scoped to this repository; SS carries no context between SawitSenseMY and Alton's other YSenseAI projects. (21 May - 30 Sep 2026: a dedicated Perplexity Computer thread.)"
+  "authority_hierarchy": "SS and T report directly to Alton as peers. Alton resolves disagreements and merges. QQ and QQ-PPLX remain inactive.",
+  "ecosystem_peers_not_in_hierarchy": "CIO/XV and COO/AY coordinate on this project when Alton requests it.",
+  "session_isolation": "SS and T use project-scoped sessions. Exchange public decisions and evidence through this repository. Keep private context and other projects' identities separate."
 }
