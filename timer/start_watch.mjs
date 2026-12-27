@@ -1,5 +1,7 @@
 // What the outside timer (D37, worker.mjs) does: sign in to GitHub as its App,
-// then start the midday watch (.github/workflows/midday_watch.yml) on `main`.
+// then start a workflow on `main`. A start before 16:00 MYT starts the midday
+// watch (.github/workflows/midday_watch.yml); a start at or after 16:00 starts
+// the 16:00 check (deadline_check.yml, D40).
 //
 // It is kept apart from worker.mjs because Cloudflare refuses to start a Worker
 // whose entry file exports anything but its handlers: the tests need these
@@ -12,6 +14,7 @@
 export const OWNER = "creator35lwb-web";
 export const REPO = "SawitSenseMY";
 export const WORKFLOW = "midday_watch.yml";
+export const DEADLINE_CHECK = "deadline_check.yml";
 export const REF = "main";
 
 const API = "https://api.github.com";
@@ -121,26 +124,38 @@ export async function installationToken(fetchFn, jwt) {
   return access.token;
 }
 
-export async function startWatch(fetchFn, token) {
-  return github(fetchFn, "POST", `/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, token, {
+const NAMES = { [WORKFLOW]: "the midday watch", [DEADLINE_CHECK]: "the 16:00 check" };
+const MYT_MS = 8 * 60 * 60 * 1000;
+
+// Which workflow a start runs, from the time Cloudflare meant it for. Before
+// 16:00 MYT the watch has a price to wait for; from 16:00 the check has a day
+// to judge. A test start in the evening (README.md, step 5) runs the check.
+export function workflowFor(scheduledMs) {
+  return new Date(scheduledMs + MYT_MS).getUTCHours() >= 16 ? DEADLINE_CHECK : WORKFLOW;
+}
+
+export async function startWatch(fetchFn, token, workflow = WORKFLOW) {
+  return github(fetchFn, "POST", `/repos/${OWNER}/${REPO}/actions/workflows/${workflow}/dispatches`, token, {
     ref: REF,
   });
 }
 
-// One tick: sign in as the app, then start the midday watch. A failure throws,
+// One tick: sign in as the app, then start the workflow. A failure throws,
 // so Cloudflare marks the run as failed; the next tick tries again.
-export async function tick(env, fetchFn = (input, init) => fetch(input, init), nowMs = Date.now()) {
+export async function tick(env, fetchFn = (input, init) => fetch(input, init), nowMs = Date.now(),
+  workflow = WORKFLOW) {
+  if (!NAMES[workflow]) throw new Error(`The timer doesn't start ${workflow}`);
   for (const name of SECRETS) {
     if (!env[name]) throw new Error(`The Worker's secret ${name} isn't set (see timer/README.md)`);
   }
   const clientId = String(env.GITHUB_APP_CLIENT_ID).trim();
   const jwt = await appJwt(clientId, env.GITHUB_APP_PRIVATE_KEY, Math.floor(nowMs / 1000));
   const token = await installationToken(fetchFn, jwt);
-  const run = await startWatch(fetchFn, token);
+  const run = await startWatch(fetchFn, token, workflow);
   // The link is built here from the run's ID; GitHub's own link isn't logged.
   const runId = githubId(run.workflow_run_id);
   console.log(runId === null
-    ? `Asked GitHub to start the midday watch on ${REF}; its answer gave no run ID`
-    : `Started the midday watch on ${REF}: https://github.com/${OWNER}/${REPO}/actions/runs/${runId}`);
+    ? `Asked GitHub to start ${NAMES[workflow]} on ${REF}; its answer gave no run ID`
+    : `Started ${NAMES[workflow]} on ${REF}: https://github.com/${OWNER}/${REPO}/actions/runs/${runId}`);
   return run;
 }

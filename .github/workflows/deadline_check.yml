@@ -1,0 +1,63 @@
+# The 16:00 check (D40, #61): was MPOB's price for the day on the site by 16:00 MYT?
+#
+# The midday watch (D33) gets MPOB's noon price onto the site, but nobody was
+# told when it missed 16:00, and on a day no watch started nothing recorded
+# anything. This check runs at 16:05 MYT on weekdays, started both by the
+# outside timer (D37, timer/) and by GitHub's own schedule, so either one
+# failing doesn't silence it (backend/monitor/deadline.py).
+#
+# - Live by 16:00, or a day MPOB marks as a holiday: nothing to say.
+# - MPOB late, or down with a scraper alert already open: a quiet note on
+#   the run (its summary and a notice), no email (Alton, 27 Dec 2026).
+# - Anything else: one `deadline-alert` issue for the day, naming the step
+#   that failed. The second start of the day finds it and adds nothing.
+#
+# It only reads, and files that issue. The scraper stays the only writer.
+#
+# Author: SS (Claude Code), Dec 2026
+
+name: 16:00 deadline check
+
+on:
+  schedule:
+    # Mon-Fri at 16:05 MYT (08:05 UTC). The outside timer starts it at the
+    # same time; GitHub's start is the backup and usually comes later.
+    - cron: '5 8 * * 1-5'
+  workflow_dispatch: # By hand, or by the outside timer (D37, timer/)
+
+permissions:
+  contents: read  # main's latest.json
+  actions: read   # did a midday watch start that day?
+  issues: write   # the day's deadline-alert issue
+
+concurrency:
+  group: deadline-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # It reads MPOB, which refuses Amazon's cloud (D38).
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        # The same hash-locked, wheels-only set the scraper installs.
+        run: |
+          cd backend
+          pip install --require-hashes --only-binary :all: -r requirements.lock
+
+      - name: Was MPOB's price on the site by 16:00?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd backend
+          python -m monitor.deadline

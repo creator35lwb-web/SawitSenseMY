@@ -136,7 +136,7 @@ def test_the_outside_timer_starts_the_watch_on_weekdays_in_time_for_noon():
     # D37: Cloudflare runs crons in UTC and numbers weekdays from 1 = Sunday,
     # so "1-5" there would mean Sunday to Thursday. The days must be named.
     config = tomllib.loads(TIMER.read_text(encoding="utf-8"))
-    (cron,) = config["triggers"]["crons"]
+    cron = config["triggers"]["crons"][0]
     minute, hours, day, month, weekdays = cron.split()
     assert (day, month, weekdays) == ("*", "*", "MON-FRI")
     starts = [time(int(hour) + 8, int(minute)) for hour in hours.split(",")]  # UTC to MYT
@@ -153,12 +153,38 @@ def test_the_outside_timer_has_no_web_address_and_keeps_its_key_out_of_its_file(
     assert "vars" not in config  # its two settings are Cloudflare secrets (timer/README.md)
 
 
+DEADLINE_CHECK = WORKFLOWS / "deadline_check.yml"
+
+
+def test_the_timer_and_github_both_start_the_16_00_check_at_16_05_on_weekdays():
+    # D40: either starter failing mustn't silence the check. The Worker starts
+    # the check, not the watch, for a start from 16:00 MYT (start_watch.mjs).
+    config = tomllib.loads(TIMER.read_text(encoding="utf-8"))
+    assert config["triggers"]["crons"][1:] == ["5 8 * * MON-FRI"]  # Cloudflare: 08:05 UTC, named days
+    assert re.findall(r"cron: '([^']+)'", DEADLINE_CHECK.read_text(encoding="utf-8")) == ["5 8 * * 1-5"]
+    assert time(8 + 8, 5) > DEADLINE
+    assert "workflow_dispatch:" in DEADLINE_CHECK.read_text(encoding="utf-8")
+
+
+def test_the_16_00_check_only_reads_and_files_its_issue():
+    workflow = DEADLINE_CHECK.read_text(encoding="utf-8")
+    permissions = workflow.split("permissions:", 1)[1].split("concurrency:", 1)[0]
+    assert "contents: read" in permissions
+    assert "actions: read" in permissions
+    assert "issues: write" in permissions
+    assert "contents: write" not in workflow
+    assert "actions: write" not in workflow
+    assert "python -m monitor.deadline" in workflow
+    # Its own group: it never waits behind, or holds up, a watch or a scrape.
+    assert "group: deadline-check" in workflow
+
+
 def _machines(name: str) -> list:
     workflow = (WORKFLOWS / f"{name}.yml").read_text(encoding="utf-8")
     return re.findall(r"^    runs-on: (\S+)", workflow, re.MULTILINE)
 
 
-@pytest.mark.parametrize("name", ("scraper_cron", "midday_watch"))
+@pytest.mark.parametrize("name", ("scraper_cron", "midday_watch", "deadline_check"))
 def test_the_jobs_that_read_mpob_stay_off_amazons_cloud(name):
     # D38: MPOB refuses connections from AWS. Since 28 Oct 2026 GitHub runs its
     # ordinary Linux machines (ubuntu-24.04) on AWS or Azure. From 9 Dec evening

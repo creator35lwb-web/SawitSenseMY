@@ -4,9 +4,10 @@
 // the midday watch's first weekday, it ran none of the watch's 11 starts. A
 // run started by request (a dispatch) starts at once, so Cloudflare runs this
 // Worker on a Cron Trigger (wrangler.toml), and the Worker does one thing: it
-// asks GitHub to start the midday watch (.github/workflows/midday_watch.yml)
-// on `main`. The watch does the rest, tested, in this repository. The scraper
-// stays the only writer.
+// asks GitHub to start a workflow on `main`. At 11:50 and 13:50 MYT that is the
+// midday watch (.github/workflows/midday_watch.yml); at 16:05 it is the 16:00
+// check (deadline_check.yml, D40). They do the rest, tested, in this
+// repository. The scraper stays the only writer.
 //
 // It signs in as a GitHub App, and asks only for Actions in this repository.
 // Its two settings are Cloudflare secrets, never files here (README.md):
@@ -23,12 +24,13 @@
 //
 // Author: SS (Claude Code), Dec 2026
 
-import { tick } from "./start_watch.mjs";
+import { tick, workflowFor } from "./start_watch.mjs";
 
 export default {
   async scheduled(controller, env) {
     console.log(`Cron "${controller.cron}", due ${new Date(controller.scheduledTime).toISOString()}`);
-    await tick(env);
+    // The JWT is timed by the clock now; the workflow by the start Cloudflare meant.
+    await tick(env, undefined, Date.now(), workflowFor(controller.scheduledTime));
   },
   fetch() {
     return new Response("Not found", { status: 404 });

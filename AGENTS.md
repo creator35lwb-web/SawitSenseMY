@@ -6,7 +6,7 @@
 
 ## Session Protocol
 
-1. **Start:** Read this file, then `PROJECT_STATUS.md`, then the newest handoff in `.macp/handoffs/`. Check open issues (including `scraper-alert`, `deploy-alert`, `freshness-alert`, `feedback-alert`, `security-alert`) and open PRs. Read the latest comments on each relevant thread. Check what changed since the handoff and who owns the next action.
+1. **Start:** Read this file, then `PROJECT_STATUS.md`, then the newest handoff in `.macp/handoffs/`. Check open issues (including `scraper-alert`, `deploy-alert`, `freshness-alert`, `feedback-alert`, `security-alert`, `deadline-alert`) and open PRs. Read the latest comments on each relevant thread. Check what changed since the handoff and who owns the next action.
 2. **Work:** Branch, diagnose before patching, test.
 3. **Land:** Open a pull request. CI must pass. Alton reviews and merges. Agents never push to `main` and never merge. GitHub deletes the PR's branch after the merge (D12), so run `git fetch --prune` and start the next change from a fresh branch off `main`.
 4. **End:** Update `PROJECT_STATUS.md`. Use `YYYYMMDD_<agent>_<topic>.md` in both `.macp/handoffs/` and `.macp/reasoning/`, signing as the actual author (`SS` or `T`). Record the decision, evidence, limits and next owner. Each agent revises its own Genesis prompt.
@@ -49,13 +49,14 @@ On every pull request, CI (`.github/workflows/ci.yml`) runs all of the above plu
 - `backend/scrapers/mpob_bepi.py`: core formula plus the legacy MPOB BEPI scraper. This is the math layer; don't refactor it.
 - `backend/writer/json_writer.py`: writes the JSON snapshots the app reads
 - `frontend/lib/models/sale.dart`, `frontend/lib/services/journal_codec.dart`, `frontend/lib/services/journal_device_web.dart`: the sales journal's sums, its stored and exported forms, and the only code that touches the browser's storage and files for it
-- `backend/monitor/`: scraper health check, live-site freshness watchdog, feedback form watchdog, vulnerability check, and the midday price watch
+- `backend/monitor/`: scraper health check, live-site freshness watchdog, feedback form watchdog, vulnerability check, the midday price watch, and the 16:00 check
 - `.github/workflows/scraper_cron.yml`: scrapes every 2 hours, every day (D13), then dispatches the deploy
 - `.github/workflows/deploy_web.yml`: builds and deploys the Flutter web app
 - `.github/workflows/freshness_watchdog.yml`: raises an alert when the live site falls behind `main`
 - `.github/workflows/feedback_watchdog.yml`: daily check that the feedback form is open and still matches the app; it never submits
 - `.github/workflows/midday_watch.yml`: on weekdays from late morning to 16:00 MYT, waits for MPOB's noon update and dispatches the scraper as soon as MPOB has a newer price than the site (D33), because GitHub drops most scheduled runs. It never writes data; the scraper stays the only writer
-- `timer/worker.mjs`: the outside timer (D37), a Cloudflare Worker that starts the midday watch at 11:50 and 13:50 MYT on weekdays, because GitHub drops most scheduled runs. It only dispatches the watch on `main`, signed in as a GitHub App limited to this repository's Actions. Its key is a Cloudflare secret, never a file here (`timer/README.md`). What it does is in `timer/start_watch.mjs`: `worker.mjs` may export only its handler, or Cloudflare refuses to start it
+- `.github/workflows/deadline_check.yml`: at 16:05 MYT on weekdays, checks that MPOB's price for the day was on the site by 16:00 (D40). A late MPOB, or MPOB down with a scraper alert open, gets a quiet note on the run; any other miss files one `deadline-alert` issue for the day, naming the step that failed. Started by the outside timer and by GitHub's schedule
+- `timer/worker.mjs`: the outside timer (D37), a Cloudflare Worker that starts the midday watch at 11:50 and 13:50 MYT on weekdays, and the 16:00 check at 16:05, because GitHub drops most scheduled runs. It only dispatches the watch on `main`, signed in as a GitHub App limited to this repository's Actions. Its key is a Cloudflare secret, never a file here (`timer/README.md`). What it does is in `timer/start_watch.mjs`: `worker.mjs` may export only its handler, or Cloudflare refuses to start it
 - `.github/workflows/vulnerability_watchdog.yml`: weekly check of every Python package pinned in `backend/requirements.lock` against the OSV database (D19), since Dependabot can't read that file
 
 ## Languages
