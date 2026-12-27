@@ -1,6 +1,6 @@
 # The outside timer (D37)
 
-A small Cloudflare Worker that starts SawitSense's **midday watch** at **11:50 and 13:50 MYT, Monday to Friday**.
+A small Cloudflare Worker that starts SawitSense's **midday watch** at **11:50 and 13:50 MYT, Monday to Friday**, and the **16:00 check** (D40) at **16:05 MYT**. Any start from 16:00 MYT runs the check; an earlier one runs the watch (`start_watch.mjs`).
 
 ## Why
 
@@ -16,7 +16,7 @@ A run started by request (a *dispatch*) starts at once. So Cloudflare's timer ca
   - With the app's key, someone could start or cancel this repository's workflows.
   - They could not read or change its code or data.
 - **Its key is a Cloudflare secret,** never a file in this repository. `.gitignore` already refuses `*.pem` files.
-- **Free.** Cloudflare's free plan allows 5 cron triggers per account, and this uses 1. Each run must use under 10 ms of CPU; signing in takes about 1 ms.
+- **Free.** Cloudflare's free plan allows 5 cron triggers per account, and this uses 2 (one for the watch's two times, one for the check). Each run must use under 10 ms of CPU; signing in takes about 1 ms.
 
 ## Set it up (Alton, once, about 20–30 minutes)
 
@@ -80,11 +80,11 @@ npx wrangler secret put GITHUB_APP_PRIVATE_KEY < "<path to the .pem file>"
 1. Give it one extra start, at least 20 minutes ahead and in UTC, and listen to its log. For 20:45 MYT:
 
    ```
-   npx wrangler deploy --triggers "50 3,5 * * MON-FRI" --triggers "45 12 * * MON-FRI"
+   npx wrangler deploy --triggers "50 3,5 * * MON-FRI" --triggers "5 8 * * MON-FRI" --triggers "45 12 * * MON-FRI"
    npx wrangler tail sawitsense-midday-timer
    ```
 
-2. Within a minute of that time, the log shows `Started the midday watch on main:` with the run's link. On GitHub, the **Actions** tab shows a **Midday price watch** run started by **sawitsense-midday-timer[bot]**. After 16:00 MYT the watch checks once and stops.
+2. Within a minute of that time, the log shows `Started the midday watch on main:` with the run's link, for a start before 16:00 MYT. From 16:00 MYT, as at 20:45, a start runs the 16:00 check instead, and the log shows `Started the 16:00 check on main:`. On GitHub, the **Actions** tab shows the run (**Midday price watch** or **16:00 deadline check**) started by **sawitsense-midday-timer[bot]**. Either one proves the Worker signs in and starts workflows.
 3. Remove the extra start, then sign out. The deploy must list only the times in `wrangler.toml`. The Worker keeps running.
 
    ```
@@ -97,6 +97,50 @@ npx wrangler secret put GITHUB_APP_PRIVATE_KEY < "<path to the .pem file>"
 On any later weekday, look shortly after 11:50 MYT. GitHub shows the watch's run, as above. Only one watch runs at a time, so if another is already running, the timer's run shows as waiting, then runs when the first has finished. It shows *cancelled* if a later start took its place in the queue. Either way, a watch was on duty. In Cloudflare, the Worker's **Settings**, under **Trigger Events**, then **View events**, list its last 100 starts.
 
 Changes to the timer can take up to 15 minutes to reach Cloudflare.
+
+## Add the 16:00 check (D40): Alton, once, about 15 minutes
+
+Do this after the pull request that adds `deadline_check.yml` is merged. Until then Cloudflare keeps running the old version, which starts only the watch; GitHub's own 16:05 schedule starts the check as a backup.
+
+In PowerShell, from the repository folder:
+
+```
+git checkout main
+git pull
+cd timer
+$env:WRANGLER_WRITE_LOGS = "false"
+npx wrangler login --scopes account:read user:read workers_scripts:write workers_tail:read
+```
+
+Sign in as in step 3 above: check for **Wrangler** and the green shield, choose your account, and select **Authorize**.
+
+**1. Deploy it with one extra test start.** Pick a time at least 20 minutes ahead and after 16:00 MYT, and write it in UTC (MYT minus 8 hours). For 21:30 MYT that is `30 13`. The test start uses `*` for the day, so it also works on a weekend:
+
+```
+npx wrangler deploy --triggers "50 3,5 * * MON-FRI" --triggers "5 8 * * MON-FRI" --triggers "30 13 * * *"
+npx wrangler tail sawitsense-midday-timer
+```
+
+- The deploy lists the three schedules. Check that `5 8 * * MON-FRI` is among them.
+- The secrets stay as they are. Nothing to paste.
+
+**2. Watch it work.** Within a minute of the test time, the log shows `Started the 16:00 check on main:` with the run's link. On GitHub, the **Actions** tab shows a **16:00 deadline check** run started by **sawitsense-midday-timer[bot]**. It finishes in about a minute. Its summary shows the day it judged:
+
+- an evening test judges the latest weekday;
+- it shows a **Note** or **On time**, and files no issue, unless that day's price really missed 16:00.
+
+Stop the log with Ctrl+C.
+
+**3. Remove the extra start, and sign out.** The deploy must list only the two schedules in `wrangler.toml`:
+
+```
+npx wrangler deploy
+npx wrangler logout
+```
+
+**4. On the next weekday,** shortly after 16:05 MYT, the Actions tab should show a **16:00 deadline check** run started by the bot. GitHub's own start of the same check usually comes later. It finds the same answer and files nothing more.
+
+If the log shows an error instead, see *When it fails* below. The App needs no new permission: it already may start this repository's workflows.
 
 ## When it fails
 
@@ -127,7 +171,7 @@ A failed run shows in the Worker's logs, with GitHub's answer. The 13:50 run tri
 ## Files
 
 - `worker.mjs`: the Worker's entry file. It exports only the handler Cloudflare calls; anything else there stops the Worker from starting.
-- `start_watch.mjs`: what the Worker does, with no packages. It uses only `fetch` and WebCrypto, which Cloudflare and Node share.
+- `start_watch.mjs`: what the Worker does, with no packages. `workflowFor` picks the watch or the check from the start's time. It uses only `fetch` and WebCrypto, which Cloudflare and Node share.
 - `worker.test.mjs`: the tests for both, run in CI with `node --test timer/worker.test.mjs`.
 - `wrangler.toml`: name, timer, no web address. Cloudflare takes the timer from this file only.
 - `try_once.mjs`: step 2's check from this computer.

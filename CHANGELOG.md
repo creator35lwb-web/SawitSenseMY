@@ -10,6 +10,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ## [Unreleased]
 
 ### Added
+- **A 16:00 check** (D40, #61). Nobody was told when MPOB's price missed 16:00 MYT, and on a day no watch started nothing recorded anything. At 16:05 on weekdays, `deadline_check.yml` reads the live site, `main` and MPOB's PDF, and checks whether a watch started that day.
+  - On time, or a day MPOB marks as a holiday in every region: nothing to say.
+  - MPOB published late, or MPOB is down and the scraper's alert is already open: a quiet note on the run, for audits; no email.
+  - Anything else (no watch started, the scrape or the deploy didn't land, the site or MPOB unreadable): one `deadline-alert` issue for the day, naming the step that failed, which emails Alton.
+  - The outside timer starts it, and GitHub's schedule starts it too; the second start of a day finds the issue and adds nothing. It only reads, and files that issue.
 - **An outside timer starts the midday watch** (D37, #61). On 11 Dec 2026, the watch's first weekday, GitHub ran none of its 11 scheduled starts. A Cloudflare Worker (`timer/`) now asks GitHub to start the watch at 11:50 and 13:50 MYT on weekdays, and a run started that way begins at once. GitHub's own schedule stays as a backup. It works since 16 Dec 2026 (`timer/README.md`).
   - It only starts the watch on `main`. It signs in as a GitHub App limited to this repository's Actions, and has no web page.
   - Its key is a Cloudflare secret, never a file in the repository.

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, verify } from "node:crypto";
 
-import { OWNER, REF, REPO, WORKFLOW, appJwt, pkcs8Key, tick } from "./start_watch.mjs";
+import { DEADLINE_CHECK, OWNER, REF, REPO, WORKFLOW, appJwt, pkcs8Key, tick, workflowFor } from "./start_watch.mjs";
 import * as entry from "./worker.mjs";
 
 const worker = entry.default;
@@ -182,9 +182,40 @@ test("Cloudflare's timer runs a tick", async (t) => {
   const { calls, fetchFn } = fakeGitHub(ANSWERS);
   t.mock.method(globalThis, "fetch", fetchFn);
   t.mock.method(console, "log", () => {});
-  await worker.scheduled({ cron: "50 3,5 * * MON-FRI", scheduledTime: NOW * 1000 }, ENV);
+  await worker.scheduled({ cron: "50 3,5 * * MON-FRI", scheduledTime: MONDAY(3, 50) }, ENV);
   assert.equal(calls.length, 3);
+  assert.match(calls[2].url, /\/workflows\/midday_watch\.yml\/dispatches$/);
   assert.deepEqual(calls[2].body, { ref: "main" });
+});
+
+// Mon 28 Dec 2026, at a time in UTC.
+const MONDAY = (hour, minute) => Date.UTC(2026, 11, 28, hour, minute);
+
+test("a start before 16:00 MYT starts the watch, and one from 16:00 starts the 16:00 check (D40)", () => {
+  assert.equal(workflowFor(MONDAY(3, 50)), WORKFLOW);   // 11:50 MYT
+  assert.equal(workflowFor(MONDAY(5, 50)), WORKFLOW);   // 13:50 MYT
+  assert.equal(workflowFor(MONDAY(7, 59)), WORKFLOW);   // 15:59 MYT
+  assert.equal(workflowFor(MONDAY(8, 0)), DEADLINE_CHECK);  // 16:00 MYT
+  assert.equal(workflowFor(MONDAY(8, 5)), DEADLINE_CHECK);  // 16:05 MYT
+  assert.equal(workflowFor(MONDAY(12, 45)), DEADLINE_CHECK);  // 20:45 MYT: a same-day test start
+  assert.equal(DEADLINE_CHECK, "deadline_check.yml");
+});
+
+test("Cloudflare's 16:05 start dispatches the 16:00 check on main, and logs its link", async (t) => {
+  const { calls, fetchFn } = fakeGitHub(ANSWERS);
+  t.mock.method(globalThis, "fetch", fetchFn);
+  const lines = [];
+  t.mock.method(console, "log", (line) => lines.push(line));
+  await worker.scheduled({ cron: "5 8 * * MON-FRI", scheduledTime: MONDAY(8, 5) }, ENV);
+  assert.equal(calls[2].url, `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/deadline_check.yml/dispatches`);
+  assert.deepEqual(calls[2].body, { ref: "main" });
+  assert.match(lines.join("\n"), /Started the 16:00 check on main: https:\/\/github\.com\/.*\/actions\/runs\/1/);
+});
+
+test("the timer starts no workflow but those two", async () => {
+  const { calls, fetchFn } = fakeGitHub(ANSWERS);
+  await assert.rejects(tick(ENV, fetchFn, NOW * 1000, "deploy_web.yml"), /doesn't start deploy_web\.yml/);
+  assert.equal(calls.length, 0);
 });
 
 test("the Worker has no web page", async () => {
