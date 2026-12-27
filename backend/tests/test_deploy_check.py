@@ -133,7 +133,9 @@ def test_an_older_live_snapshot_after_every_look_fails_with_what_it_saw():
     assert not verify_live(BUILT, _looks(*[older] * 12), tries=12, wait=30, sleep=slept.append,
                            report=messages.append)
     assert sum(slept) == 330
-    assert messages[-1].startswith("::error::") and older in messages[-1] and BUILT in messages[-1]
+    assert messages[-1].startswith("::error::")
+    assert older in messages[-1]
+    assert BUILT in messages[-1]
 
 
 def test_an_unreadable_live_site_fails_after_every_look():

@@ -184,11 +184,13 @@ def test_the_deploy_builds_the_pushed_commit_and_checks_the_live_site():
     workflow = (WORKFLOWS / "deploy_web.yml").read_text(encoding="utf-8")
     build = workflow.split("\n  build:\n", 1)[1].split("\n  deploy:\n", 1)[0]
     # The branch's newest commit, with enough history to see the pushed one in it.
-    assert "ref: ${{ github.ref }}" in build and "fetch-depth: 50" in build
+    assert "ref: ${{ github.ref }}" in build
+    assert "fetch-depth: 50" in build
     assert build.index('monitor.deploy_check revision "$REVISION"') < build.index("flutter build web")
     verify = workflow.split("\n  verify:\n", 1)[1].split("\n  alert:\n", 1)[0]
     assert "needs: [build, deploy]" in verify
     assert 'monitor.deploy_check live "$BUILT"' in verify
     # A mismatch that remains reaches the deploy-alert issue.
     alert = workflow.split("\n  alert:\n", 1)[1]
-    assert "needs: [build, deploy, verify]" in alert and "if: failure()" in alert
+    assert "needs: [build, deploy, verify]" in alert
+    assert "if: failure()" in alert
