@@ -2,7 +2,7 @@
 
 ## Active team
 
-**Alton** is the Founder and Human Orchestrator. Two peers report to him. [SS (Claude Code)](SS_Claude_Code_Genesis_Master_Prompt_v1.1.md) leads maintenance, implementation and incident response. [T (Codex)](T_Codex_Genesis_Master_Prompt_v1.0.md) provides independent CTO review, verifies outcomes and coordinates technical recommendations. Alton resolves disagreements and merges. Use the [registry](.macp/agents.json) for current roles where older prompts differ.
+**Alton** is the Founder and Human Orchestrator. Two peers report to him. [SS (Claude Code)](SS_Claude_Code_Genesis_Master_Prompt_v1.2.md) leads maintenance, implementation and incident response. [T (Codex)](T_Codex_Genesis_Master_Prompt_v1.0.md) provides independent CTO review, verifies outcomes and coordinates technical recommendations. Alton resolves disagreements and merges. Use the [registry](.macp/agents.json) for current roles where older prompts differ.
 
 ## Session Protocol
 

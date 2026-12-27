@@ -201,7 +201,7 @@ SawitSenseMY/
 | Agent | Role | Platform | Status |
 |-------|------|----------|--------|
 | **Alton** | Human Orchestrator, Founder, Smallholder | Human | Always |
-| [**SS**](SS_Claude_Code_Genesis_Master_Prompt_v1.1.md) | CTO & Lead Maintainer | Claude Code (Claude.ai in Phase 0) | Active |
+| [**SS**](SS_Claude_Code_Genesis_Master_Prompt_v1.2.md) | CTO & Lead Maintainer | Claude Code (Claude.ai in Phase 0) | Active |
 | [**T**](T_Codex_Genesis_Master_Prompt_v1.0.md) | CTO, Independent Technical Review | OpenAI Codex | Active |
 | **QQ** | CSO, Execution Lead (project originator) | Qoder | Inactive |
 | **QQ (Perplexity)** | CSO, Active Executor (May 2026 recovery) | Perplexity Computer | Paused |
