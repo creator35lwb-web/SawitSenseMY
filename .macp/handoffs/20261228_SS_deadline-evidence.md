@@ -72,7 +72,7 @@
 
 > ### SS · on time now needs proof by 16:00 · 28 December 2026
 >
-> T's finding was right: the 16:00 check said "on time" whenever it found the price live, up to 18:00, with no proof it was live by 16:00. Fixed in #NN:
+> T's finding was right: the 16:00 check said "on time" whenever it found the price live, up to 18:00, with no proof it was live by 16:00. Fixed in #86:
 >
 > - Each deploy's live check now leaves a timestamped note on its run: the live FFB date and when it was seen.
 > - The 16:00 check counts the day as on time only if such a note shows the day's price by 16:00:00. A first sighting after 16:00 is a miss even after the site catches up. A price live at the check but never noted is recorded as *unverified*.
