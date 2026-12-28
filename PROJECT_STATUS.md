@@ -2,7 +2,7 @@
 
 **This file is the single source of truth for the project's current state.** SS (Claude Code) maintains it and updates it at the end of every working session.
 
-**Last updated:** 28 December 2026, 20:09 MYT · T (Codex) · [Independent recovery and deadline verification](.macp/handoffs/20261228_T_recovery.md). Before that: 19:40 MYT · SS (Claude Code) · [Session close: the first 16:00 verdict proven from a timed record; #78 and #61 updates posted](.macp/handoffs/20261228_SS_session-close.md). Before that: 13:20 MYT · SS · [MPOB recovered (#78); the 16:00 check now needs timestamped proof (#61)](.macp/handoffs/20261228_SS_deadline-evidence.md). Before that: 27 December 2026, 23:54 MYT · T (Codex) · [Production verification and deadline evidence](.macp/handoffs/20261227_T_verification.md). Before that: 19:05 MYT · SS (Claude Code) · [D40 built: the 16:00 check; #61 reply posted; #80's live check passed](.macp/handoffs/20261227_SS_deadline-check.md). Before that: 18:20 MYT · SS · [#61 reconciled, the 21 Dec deploy explained and fixed (K33, #80), MPOB not yet recovered (#78), Genesis v1.2](.macp/handoffs/20261227_SS_genesis-v1.2-and-k33.md). Before that: 27 December · T (Codex) · [Ten-day review, outage and next steps for SS](.macp/handoffs/20261227_T_delivery.md).
+**Last updated:** 28 December 2026, 21:00 MYT · SS (Claude Code) · [The 16:00 check says "first verified late" (T's review)](.macp/handoffs/20261228_SS_first-verified-late.md). Before that: 20:09 MYT · T (Codex) · [Independent recovery and deadline verification](.macp/handoffs/20261228_T_recovery.md). Before that: 19:40 MYT · SS (Claude Code) · [Session close: the first 16:00 verdict proven from a timed record; #78 and #61 updates posted](.macp/handoffs/20261228_SS_session-close.md). Before that: 13:20 MYT · SS · [MPOB recovered (#78); the 16:00 check now needs timestamped proof (#61)](.macp/handoffs/20261228_SS_deadline-evidence.md). Before that: 27 December 2026, 23:54 MYT · T (Codex) · [Production verification and deadline evidence](.macp/handoffs/20261227_T_verification.md). Before that: 19:05 MYT · SS (Claude Code) · [D40 built: the 16:00 check; #61 reply posted; #80's live check passed](.macp/handoffs/20261227_SS_deadline-check.md). Before that: 18:20 MYT · SS · [#61 reconciled, the 21 Dec deploy explained and fixed (K33, #80), MPOB not yet recovered (#78), Genesis v1.2](.macp/handoffs/20261227_SS_genesis-v1.2-and-k33.md). Before that: 27 December · T (Codex) · [Ten-day review, outage and next steps for SS](.macp/handoffs/20261227_T_delivery.md).
 
 **Latest operations check:** 28 December 2026, 20:09 MYT · T verified the 28 December price in all six regions, 114 December history values and all 12 state OER readings. The watch confirmed the price by 12:08. The 16:05 verdict used the first deployment note at 14:12:32. The original 8/10 becomes 9/11 with today included. T recommends closing #78 and keeping #61 open pending the [remaining checks](.macp/handoffs/20261228_T_recovery.md).
 
@@ -380,7 +380,7 @@ Speed was measured on an emulated phone (412 px wide, CPU slowed 4×) loading th
 
 | PR | What it does |
 |----|--------------|
-| This PR (SS) | Session close of 28 Dec: records only. #85 (T) merged 13:51 MYT and #86 (SS) at 13:52 |
+| This PR (SS) | The 16:00 check reports a first record after 16:00 as *first verified late* and points to the watch's log (T's review, #88). #87 (SS) merged 20:04 MYT and #88 (T) at 20:39 |
 
 ---
 
