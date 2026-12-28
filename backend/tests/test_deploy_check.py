@@ -114,6 +114,28 @@ def test_the_live_site_serving_the_built_snapshot_passes():
     assert verify_live(BUILT, _looks(BUILT), tries=3, wait=0, sleep=lambda s: None, report=lambda m: None)
 
 
+def test_a_passing_live_check_notes_the_live_ffb_date_and_when_it_was_seen():
+    # D40: the 16:00 check reads this note as proof of what the site served, and when.
+    from datetime import datetime, timedelta, timezone
+    from monitor.deploy_check import LIVE_NOTE
+    seen = datetime(2026, 12, 28, 12, 2, 9, tzinfo=timezone(timedelta(hours=8)))
+    lines = []
+    fetch = lambda: {"scraped_at": BUILT, "ffb": {"date": "2026-12-28"}}  # noqa: E731
+    assert verify_live(BUILT, fetch, tries=1, wait=0, sleep=lambda s: None, report=lines.append, now=lambda: seen)
+    assert lines[-1] == "::notice title=Live check::" + LIVE_NOTE.format(
+        date="2026-12-28", seen="2026-12-28T12:02:09+08:00")
+
+
+def test_no_note_without_a_live_ffb_date_or_when_the_check_fails():
+    lines = []
+    assert verify_live(BUILT, _looks(BUILT), tries=1, wait=0, sleep=lambda s: None, report=lines.append)
+    assert not any("::notice" in line for line in lines)
+    lines.clear()
+    assert not verify_live(BUILT, _looks("2026-12-18T12:00:00+08:00"), tries=1, wait=0,
+                           sleep=lambda s: None, report=lines.append)
+    assert not any("::notice" in line for line in lines)
+
+
 def test_a_newer_live_snapshot_passes():
     # A later scrape's deploy may already have replaced this one.
     assert verify_live(BUILT, _looks("2026-12-21T13:24:38+08:00"), tries=3, wait=0,
