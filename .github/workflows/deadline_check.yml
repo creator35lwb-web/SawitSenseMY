@@ -6,7 +6,9 @@
 # outside timer (D37, timer/) and by GitHub's own schedule, so either one
 # failing doesn't silence it (backend/monitor/deadline.py).
 #
-# - Live by 16:00, or a day MPOB marks as a holiday: nothing to say.
+# - Seen live by 16:00, or a day MPOB marks as a holiday: nothing to say.
+#   "Seen" means a deploy's live check noted the day's price by 16:00, with
+#   the time: finding it live at 16:05 doesn't prove 16:00 (T, 28 Dec).
 # - MPOB late, or down with a scraper alert already open: a quiet note on
 #   the run (its summary and a notice), no email (Alton, 27 Dec 2026).
 # - Anything else: one `deadline-alert` issue for the day, naming the step
@@ -27,7 +29,8 @@ on:
 
 permissions:
   contents: read  # main's latest.json
-  actions: read   # did a midday watch start that day?
+  actions: read   # did a midday watch start that day? Earlier runs' verdicts
+  checks: read    # the notes on runs: when a deploy's live check saw the price
   issues: write   # the day's deadline-alert issue
 
 concurrency:

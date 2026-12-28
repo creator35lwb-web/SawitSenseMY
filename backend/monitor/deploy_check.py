@@ -30,7 +30,7 @@ import argparse
 import subprocess
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Callable
 
 from monitor.live_freshness import LIVE_LATEST_URL, fetch_live_snapshot
@@ -39,6 +39,10 @@ REVISION_TRIES = 6
 REVISION_WAIT = 10  # seconds between fetches of main
 LIVE_TRIES = 12
 LIVE_WAIT = 30      # seconds between looks at the live site: up to 6 minutes in all
+MYT = timezone(timedelta(hours=8))
+# Left on the run as a notice once the live check passes: the 16:00 check
+# (deadline.py, D40) reads it as timestamped proof of what the site served.
+LIVE_NOTE = "Live FFB date {date}, seen {seen}."
 
 
 def wait_for_revision(contains: Callable[[], bool], refresh: Callable[[], None],
@@ -60,17 +64,25 @@ def _when(scraped_at: str) -> datetime:
 
 def verify_live(built: str, fetch: Callable[[], dict], tries: int = LIVE_TRIES,
                 wait: float = LIVE_WAIT, sleep: Callable[[float], None] = time.sleep,
-                report: Callable[[str], None] = print) -> bool:
-    """True once the live snapshot was scraped at `built` or later; False after `tries` looks."""
+                report: Callable[[str], None] = print,
+                now: Callable[[], datetime] = lambda: datetime.now(MYT)) -> bool:
+    """True once the live snapshot was scraped at `built` or later; False after `tries` looks.
+    On success it also notes the live FFB date and when it was seen (LIVE_NOTE)."""
     target = _when(built)
     seen = "nothing"
     for attempt in range(tries):
         if attempt:
             sleep(wait)
         try:
-            live = fetch().get("scraped_at", "")
+            snapshot = fetch()
+            seen_at = now()
+            live = snapshot.get("scraped_at", "")
             if _when(live) >= target:
                 report(f"The live site serves the snapshot scraped at {live} (built: {built}).")
+                ffb_date = (snapshot.get("ffb") or {}).get("date")
+                if isinstance(ffb_date, str) and len(ffb_date) == 10:
+                    note = LIVE_NOTE.format(date=ffb_date, seen=seen_at.isoformat(timespec="seconds"))
+                    report(f"::notice title=Live check::{note}")
                 return True
             seen = live
         except (OSError, ValueError, TypeError) as e:  # unreachable, bad JSON, or no scraped_at

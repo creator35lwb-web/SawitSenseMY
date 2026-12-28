@@ -171,6 +171,7 @@ def test_the_16_00_check_only_reads_and_files_its_issue():
     permissions = workflow.split("permissions:", 1)[1].split("concurrency:", 1)[0]
     assert "contents: read" in permissions
     assert "actions: read" in permissions
+    assert "checks: read" in permissions  # the deploys' live-check notes
     assert "issues: write" in permissions
     assert "contents: write" not in workflow
     assert "actions: write" not in workflow
