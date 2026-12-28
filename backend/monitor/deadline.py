@@ -139,13 +139,23 @@ def judge(f: Facts) -> tuple:
     if f.mpob_status == "holiday":
         return "ok", "holiday"
     if f.first_live:  # seen live, but only after 16:00: a miss, whatever the site shows now
-        if _mpob_late(f):
-            return "quiet", "mpob-late"
-        return ("alert", "no-watch") if f.watch_ran is False else ("alert", "went-live-late")
+        return _why_late(f)
     if f.live and f.live >= f.day:
         return "quiet", "unverified"
     if f.live is None:
         return "alert", "live-unreadable"
+    return _why_not_live(f)
+
+
+def _why_late(f: Facts) -> tuple:
+    """Why a price first seen live after 16:00 was late."""
+    if _mpob_late(f):
+        return "quiet", "mpob-late"
+    return ("alert", "no-watch") if f.watch_ran is False else ("alert", "went-live-late")
+
+
+def _why_not_live(f: Facts) -> tuple:
+    """Why the live site still lacks the day's price."""
     if _mpob_late(f):
         return "quiet", "mpob-late"
     if f.main and f.main >= f.day:
