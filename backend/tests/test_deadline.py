@@ -56,8 +56,8 @@ def test_it_judges_the_latest_weekday_whose_16_00_has_passed(now, day):
     (at(12, 2, 9), ("ok", "live")),
     (at(15, 59), ("ok", "live")),
     (at(16, 0), ("ok", "live")),
-    (at(16, 0, 1), ("alert", "went-live-late")),
-    (at(16, 3), ("alert", "went-live-late")),
+    (at(16, 0, 1), ("alert", "first-seen-late")),
+    (at(16, 3), ("alert", "first-seen-late")),
 ])
 def test_on_time_means_a_live_check_saw_the_price_by_16_00(seen, verdict):
     assert judge(facts(first_live=seen)) == verdict
@@ -72,7 +72,7 @@ def test_seen_live_only_at_this_check_is_unverified_not_on_time():
 def test_a_miss_stays_a_miss_after_the_site_catches_up():
     # Live at 17:10, and the backup check at 18:30 finds it live: still a miss.
     f = facts(first_live=at(17, 10), checked_at=at(18, 30))
-    assert judge(f) == ("alert", "went-live-late")
+    assert judge(f) == ("alert", "first-seen-late")
 
 
 def test_a_backup_check_the_next_morning_still_counts_a_noon_observation():
@@ -89,12 +89,12 @@ def test_mpob_publishing_after_15_45_is_a_quiet_note_live_or_not():
     assert judge(missed(main=DAY, mpob_update=late)) == ("quiet", "mpob-late")
     # 15:45 itself left time enough.
     assert judge(facts(first_live=at(16, 3), mpob_update="2026-12-28T15:45:00+08:00")) == \
-        ("alert", "went-live-late")
+        ("alert", "first-seen-late")
 
 
 def test_an_update_stamp_from_another_day_says_nothing_about_this_one():
     assert judge(facts(first_live=at(16, 3), mpob_update="2026-12-29T12:00:00+08:00")) == \
-        ("alert", "went-live-late")
+        ("alert", "first-seen-late")
 
 
 # ---- the causes when it never went live ----
@@ -213,7 +213,7 @@ def seen(day, when):
 
 def test_the_note_the_deploy_leaves_is_the_note_the_check_reads():
     assert LIVE_SEEN.fullmatch(seen(DAY, "2026-12-28T12:02:09+08:00"))
-    assert VERDICT_SEEN.fullmatch(VERDICT.format(day=DAY, kind="ok", outcome="went-live-late"))
+    assert VERDICT_SEEN.fullmatch(VERDICT.format(day=DAY, kind="ok", outcome="first-seen-late"))
 
 
 def test_the_first_live_check_to_see_the_days_price_is_when_it_was_first_seen():
@@ -281,6 +281,21 @@ def test_an_alert_is_filed_with_its_reason_and_mentions_alton():
     assert "no midday watch started" in issue["body"]
     assert "@creator35lwb-web" in issue["body"]
     assert "/actions/runs/1" in issue["body"]
+
+
+def test_a_late_first_record_is_reported_as_first_verified_late_not_as_a_delay():
+    # T, 28 Dec: a record after 16:00 bounds when the price was live; it doesn't
+    # show it went live late. The alert sends the reader to the watch's log first.
+    api = FakeGitHub()
+    file_alert(facts(first_live=at(17, 10), checked_at=at(18, 30)), "first-seen-late", "run", api)
+    (issue,) = api.created
+    assert "wasn't verified on the site by 16:00" in issue["title"]
+    assert issue["body"].startswith("No live check saw MPOB's official FFB price")
+    assert "first recorded" in issue["body"]
+    assert "midday watch's log" in issue["body"]
+    assert "2026-12-28 17:10:00 MYT" in issue["body"]
+    for overclaim in ("reached the site only after", "wasn't on the live site"):
+        assert overclaim not in issue["body"]
 
 
 def test_the_second_start_of_the_day_files_nothing_more():

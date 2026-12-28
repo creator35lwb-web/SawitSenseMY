@@ -18,7 +18,12 @@ seen serving it.
   first seen live by 16:00                        -> on time
   MPOB marks the day NT or PH in every region     -> nothing to say (a holiday)
   first seen live after 16:00                     -> a miss, even if the site has
-                                                     caught up: why, as below
+                                                     caught up: why, as below. It is
+                                                     "first verified late": the price
+                                                     may have been live earlier with
+                                                     no record, so the alert points to
+                                                     the watch's log before any delay
+                                                     is named
   live now, but no live check ever recorded it    -> a quiet note: unverified
   MPOB published late (after 15:45) or not at all -> a quiet note: not ours to fix
   MPOB couldn't be read, and an open scraper
@@ -114,7 +119,10 @@ WORDS = {
     "not-published": "MPOB hadn't published a price for the day. That is MPOB's timing, not a fault here.",
     "mpob-known-down": "MPOB couldn't be read, and the open scraper alert already reports it.",
     "live-unreadable": "The live site couldn't be read, so the deadline can't be confirmed.",
-    "went-live-late": "MPOB's price reached the site only after 16:00, though MPOB had published in time.",
+    # A record after 16:00 bounds when the price was live; it doesn't show when it went live (T, 28 Dec).
+    "first-seen-late": "A live check first recorded MPOB's price on the site only after 16:00, though MPOB "
+                       "had published in time. It may have been live earlier without a record: check the "
+                       "midday watch's log for an earlier sighting before calling it a delay.",
     "deploy-late": "main had the day's price, but the live site didn't: the deploy was late or failed.",
     "mpob-unreadable": "MPOB couldn't be read, and no scraper alert is open for it.",
     "no-watch": "MPOB had published, but no midday watch started before 16:00 "
@@ -148,10 +156,10 @@ def judge(f: Facts) -> tuple:
 
 
 def _why_late(f: Facts) -> tuple:
-    """Why a price first seen live after 16:00 was late."""
+    """Why a price was first seen live only after 16:00."""
     if _mpob_late(f):
         return "quiet", "mpob-late"
-    return ("alert", "no-watch") if f.watch_ran is False else ("alert", "went-live-late")
+    return ("alert", "no-watch") if f.watch_ran is False else ("alert", "first-seen-late")
 
 
 def _why_not_live(f: Facts) -> tuple:
@@ -274,7 +282,7 @@ def gather(day: date, now: datetime, api: Callable,
 # ---- the alert ----
 
 def title(day: str) -> str:
-    return f"[deadline] MPOB's price for {day} wasn't on the site by 16:00 MYT"
+    return f"[deadline] MPOB's price for {day} wasn't verified on the site by 16:00 MYT"
 
 
 def file_alert(f: Facts, outcome: str, run_url: str, api: Callable) -> Optional[int]:
@@ -286,7 +294,7 @@ def file_alert(f: Facts, outcome: str, run_url: str, api: Callable) -> Optional[
                 logger.info(f"The alert for {f.day} is already filed: #{issue['number']}.")
                 return issue["number"]
         text = "\n".join([
-            f"MPOB's official FFB price for **{f.day}** wasn't on the live site by 16:00 MYT.",
+            f"No live check saw MPOB's official FFB price for **{f.day}** on the site by 16:00 MYT.",
             "",
             f"**Why:** {WORDS[outcome]}",
             "",
@@ -300,7 +308,7 @@ def file_alert(f: Facts, outcome: str, run_url: str, api: Callable) -> Optional[
         ])
         try:  # the label, the first time; GitHub answers 422 once it exists
             api("POST", "/labels", {"name": LABEL, "color": "b60205",
-                                    "description": "MPOB's price wasn't on the site by 16:00 MYT (D40)"})
+                                    "description": "MPOB's price wasn't verified on the site by 16:00 MYT (D40)"})
         except OSError:
             pass
         _, body = api("POST", "/issues", {"title": title(f.day), "body": text, "labels": [LABEL, "automated"]})
