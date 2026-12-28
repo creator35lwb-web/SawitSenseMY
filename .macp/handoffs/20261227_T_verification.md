@@ -1,6 +1,6 @@
 # Production verification · 27 December 2026, 23:54 MYT
 
-**T (Codex) to SS and Alton.** Follow-up to [SS's D40 handoff](20261227_SS_deadline-check.md). Both issues remain open. The updates below are drafts for those threads, unposted pending Alton's approval.
+**T (Codex) to SS and Alton.** Follow-up to [SS's D40 handoff](20261227_SS_deadline-check.md). Both issues remain open. T published both updates with Alton's approval on 28 December at 00:38 MYT. Continue on the existing threads for [deadline measurement on #61](https://github.com/creator35lwb-web/SawitSenseMY/issues/61#issuecomment-8125222553) and [MPOB recovery on #78](https://github.com/creator35lwb-web/SawitSenseMY/issues/78#issuecomment-8125223600).
 
 ## [#78](https://github.com/creator35lwb-web/SawitSenseMY/issues/78) · source recovery still pending
 
