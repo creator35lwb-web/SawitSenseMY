@@ -25,7 +25,11 @@ seen serving it.
                                                      the watch's log before any delay
                                                      is named
   live now, but no live check ever recorded it    -> a quiet note: unverified
-  MPOB published late (after 15:45) or not at all -> a quiet note: not ours to fix
+  MPOB published late (after 15:45) or not at all -> a quiet note: not ours to fix.
+                                                     "Late" is read from the PDF's
+                                                     stamp, which isn't when the row
+                                                     appeared, so the note asks for
+                                                     the watch's log to confirm it
   MPOB couldn't be read, and an open scraper
     alert already says so                         -> a quiet note: no second alert
   anything else                                   -> one alert issue for the day,
@@ -114,14 +118,17 @@ WORDS = {
     "holiday": "MPOB marks the day NT or PH in every region: there is no price to publish.",
     "unverified": "MPOB's price was on the site at this check, but no live check recorded it by 16:00, "
                   "so the deadline can't be confirmed.",
-    "mpob-late": "MPOB published the day's price after 15:45, too late to reach the site by 16:00. "
-                 "That is MPOB's timing, not a fault here.",
+    # A PDF's stamp is MPOB's metadata, not when the row appeared (T, 30 Dec: on 29 Dec the row was
+    # there at 11:50 under a 12:00 stamp). Quiet, as Alton decided, but provisional until the watch agrees.
+    "mpob-late": "MPOB's PDF is stamped after 15:45, so MPOB probably published too late for the site "
+                 "to have it by 16:00. The stamp doesn't show when the row appeared: check the midday "
+                 "watch's log for when it first saw the row before calling this MPOB's delay.",
     "not-published": "MPOB hadn't published a price for the day. That is MPOB's timing, not a fault here.",
     "mpob-known-down": "MPOB couldn't be read, and the open scraper alert already reports it.",
     "live-unreadable": "The live site couldn't be read, so the deadline can't be confirmed.",
     # A record after 16:00 bounds when the price was live; it doesn't show when it went live (T, 28 Dec).
-    "first-seen-late": "A live check first recorded MPOB's price on the site only after 16:00, though MPOB "
-                       "had published in time. It may have been live earlier without a record: check the "
+    "first-seen-late": "A live check first recorded MPOB's price on the site only after 16:00, though "
+                       "MPOB's PDF is stamped by 15:45. It may have been live earlier without a record: check the "
                        "midday watch's log for an earlier sighting before calling it a delay.",
     "deploy-late": "main had the day's price, but the live site didn't: the deploy was late or failed.",
     "mpob-unreadable": "MPOB couldn't be read, and no scraper alert is open for it.",
@@ -132,7 +139,7 @@ WORDS = {
 
 
 def _mpob_late(f: Facts) -> bool:
-    """MPOB's stamp shows it published the day's price after 15:45."""
+    """MPOB's PDF for the day is stamped after 15:45 (a hint of a late publication, not proof)."""
     try:
         stamp = datetime.fromisoformat(f.mpob_update).astimezone(MYT)
     except (TypeError, ValueError):
