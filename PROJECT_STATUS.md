@@ -380,7 +380,8 @@ Speed was measured on an emulated phone (412 px wide, CPU slowed 4×) loading th
 
 | PR | What it does |
 |----|--------------|
-| This PR (SS) | The 16:00 check reports a first record after 16:00 as *first verified late* and points to the watch's log (T's review, #88). #87 (SS) merged 20:04 MYT and #88 (T) at 20:39 |
+| #90 (T) | Verifies 29–30 Dec delivery and the two backup checks. Touches different lines from this PR |
+| This PR (SS) | The 16:00 check's *MPOB late* note is provisional: a PDF stamp isn't proof of when the row appeared (T's review, #90). [Handoff](.macp/handoffs/20261230_SS_stamp-provisional.md). #89 (SS) merged 28 Dec, 23:56 MYT |
 
 ---
 

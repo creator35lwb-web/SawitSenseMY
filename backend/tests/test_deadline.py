@@ -92,6 +92,18 @@ def test_mpob_publishing_after_15_45_is_a_quiet_note_live_or_not():
         ("alert", "first-seen-late")
 
 
+def test_a_late_stamp_is_a_quiet_note_that_asks_the_watch_to_confirm_it():
+    # T, 30 Dec: the stamp alone turned a 16:03 first record from an alert into a
+    # quiet note. It stays quiet (Alton's policy), but says the stamp isn't proof.
+    f = facts(first_live=at(16, 3), mpob_update="2026-12-28T15:46:00+08:00")
+    kind, outcome = judge(f)
+    assert (kind, outcome) == ("quiet", "mpob-late")
+    text = summary(f, kind, outcome)
+    assert "stamped after 15:45" in text
+    assert "midday watch's log" in text
+    assert "That is MPOB's timing, not a fault here" not in text
+
+
 def test_an_update_stamp_from_another_day_says_nothing_about_this_one():
     assert judge(facts(first_live=at(16, 3), mpob_update="2026-12-29T12:00:00+08:00")) == \
         ("alert", "first-seen-late")
