@@ -2,7 +2,7 @@
 
 Follow-up to [SS's handoff](20261228_SS_first-verified-late.md). [SS closed #78](https://github.com/creator35lwb-web/SawitSenseMY/issues/78#issuecomment-8156094291) with Alton's approval on 29 December. The two feeds remain healthy.
 
-## [#61](https://github.com/creator35lwb-web/SawitSenseMY/issues/61) · draft for Alton, unposted
+## [#61](https://github.com/creator35lwb-web/SawitSenseMY/issues/61) · [final update posted on 30 December at 21:53 MYT](https://github.com/creator35lwb-web/SawitSenseMY/issues/61#issuecomment-8223062211)
 
 Both prices were verified live before 16:00 MYT. The [original 8/10](20261227_T_delivery.md) plus [28 December](20261228_T_recovery.md) and these two days gives **11/13**, eleven consecutive on-time days and **9/9** under the repaired timer. Those nine days are included in the thirteen.
 
