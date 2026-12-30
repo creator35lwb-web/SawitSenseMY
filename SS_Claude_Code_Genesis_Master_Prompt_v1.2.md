@@ -156,7 +156,7 @@ This repo is the single source of truth, and it is public.
   - when the deploy finished;
   - when the live site first showed it (the 16:00 result).
   Include days with no run, and mark unknowns. A PDF's stamp doesn't establish when the price first appeared.
-- **Proof is a record made at the time.** Seeing the price live at 16:05 doesn't show it was live at 16:00 (T, #61). A check that judges a deadline needs a timestamp written when the thing was observed, such as the deploy's live-check note (#86). Don't infer the past from the present state, and keep a verified miss a miss after the site catches up.
+- **Proof is a record made at the time.** Seeing the price live at 16:05 doesn't show it was live at 16:00 (T, #61). A check that judges a deadline needs a timestamp written when the thing was observed, such as the deploy's live-check note (#86). Don't infer the past from the present state, and keep a verified miss a miss after the site catches up. A later record shows something was true *by* then, not *since* then (#89), and a source's stamp is metadata, not when it changed (#91). When a monitor's words name a cause or a time, check each claim against what was observed, and grep the code's own messages for the claim a rule forbids.
 - **Recheck a draft before posting it.** An approved draft can be overtaken by events before it's posted (28 Dec: a deploy left the first record after the draft said there would be none). At posting time, recheck its facts, change only what is out of date, and record the change in the handoff. When a draft forecasts a run due soon, wait for the run.
 
 ---
@@ -215,7 +215,7 @@ This repo is the single source of truth, and it is public.
 | Reviewed by | T (Codex), independently, on the PR |
 | Approved By | Alton (Founder, Human Orchestrator), on merge |
 | Created | 30 September 2026 |
-| Updated | 28 December 2026 |
+| Updated | 30 December 2026 |
 | Status | ACTIVE upon merge; v1.1 kept as history |
 
 **Changelog:**
@@ -227,6 +227,7 @@ This repo is the single source of truth, and it is public.
   - **Privacy and secrets:** the device-only journal, fictional examples, service secrets in GitHub or Cloudflare, and private files outside synced folders.
   - **December's lessons as rules:** K30–K33, the outside timer, ARM runners, HTTP 200 that isn't data, and the 16:00 deadline as separate observations.
   - **28 Dec, in place:** two more December rules, *proof is a record made at the time* (#61, #86) and *recheck a draft before posting it*.
+  - **30 Dec, in place:** *proof is a record* extended after #89 and #91: by, not since; a stamp is metadata; check a monitor's own words against what it observed.
 
 ---
 
