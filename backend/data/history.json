@@ -1,10 +1,6 @@
 {
-  "generated_at": "2026-12-31T04:44:22.605193+08:00",
+  "generated_at": "2026-12-31T10:34:21.746424+08:00",
   "days": [
-    {
-      "date": "2026-09-11",
-      "cpo_price": 4814.0
-    },
     {
       "date": "2026-09-14",
       "cpo_price": 4850.0
@@ -240,6 +236,10 @@
     {
       "date": "2026-12-29",
       "cpo_price": 4773.0
+    },
+    {
+      "date": "2026-12-30",
+      "cpo_price": 4780.0
     }
   ],
   "ffb_unit": "RM per tonne of FFB per 1% OER, at the mill gate",
