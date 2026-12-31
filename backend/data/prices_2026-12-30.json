@@ -1,6 +1,6 @@
 {
-  "scraped_at": "2026-12-31T10:34:21.740344+08:00",
-  "updated_at": "2026-12-31T10:34:21.740617+08:00",
+  "scraped_at": "2026-12-31T12:11:08.938241+08:00",
+  "updated_at": "2026-12-31T12:11:08.938510+08:00",
   "success": true,
   "data_source_version": "0.4-mpob-daily",
   "formula_status": "OFFICIAL",
@@ -12,55 +12,55 @@
     "price_myr_per_tonne": 4780.0,
     "source": "MPOC Daily Palm Oil Prices",
     "source_url": "https://mpoc.org.my/daily-palm-oil-prices/",
-    "scraped_at": "2026-12-31T10:34:16.758166+08:00"
+    "scraped_at": "2026-12-31T12:11:06.054469+08:00"
   },
   "ffb": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "regions": [
       {
         "region": "North",
-        "date": "2026-12-30",
-        "price_1pct_oer": 46.51,
+        "date": "2026-12-31",
+        "price_1pct_oer": 47.24,
         "avg_oer_pct": 19.44,
         "source": "MPOB Daily FFB Reference Price (mill gate)",
         "is_indicative": false
       },
       {
         "region": "South",
-        "date": "2026-12-30",
-        "price_1pct_oer": 47.01,
+        "date": "2026-12-31",
+        "price_1pct_oer": 47.74,
         "avg_oer_pct": 19.64,
         "source": "MPOB Daily FFB Reference Price (mill gate)",
         "is_indicative": false
       },
       {
         "region": "Central",
-        "date": "2026-12-30",
-        "price_1pct_oer": 46.69,
+        "date": "2026-12-31",
+        "price_1pct_oer": 47.41,
         "avg_oer_pct": 18.99,
         "source": "MPOB Daily FFB Reference Price (mill gate)",
         "is_indicative": false
       },
       {
         "region": "East Coast",
-        "date": "2026-12-30",
-        "price_1pct_oer": 46.54,
+        "date": "2026-12-31",
+        "price_1pct_oer": 47.26,
         "avg_oer_pct": 19.92,
         "source": "MPOB Daily FFB Reference Price (mill gate)",
         "is_indicative": false
       },
       {
         "region": "Sabah",
-        "date": "2026-12-30",
-        "price_1pct_oer": 41.89,
+        "date": "2026-12-31",
+        "price_1pct_oer": 42.56,
         "avg_oer_pct": 20.75,
         "source": "MPOB Daily FFB Reference Price (mill gate)",
         "is_indicative": false
       },
       {
         "region": "Sarawak",
-        "date": "2026-12-30",
-        "price_1pct_oer": 42.2,
+        "date": "2026-12-31",
+        "price_1pct_oer": 42.87,
         "avg_oer_pct": 19.84,
         "source": "MPOB Daily FFB Reference Price (mill gate)",
         "is_indicative": false,
@@ -69,10 +69,10 @@
     ],
     "unit": "RM per tonne of FFB per 1% OER, at the mill gate",
     "source": "MPOB Daily FFB Reference Price (mill gate)",
-    "source_url": "https://price.mpob.gov.my/pdf/daily/ffb/2026-12-30",
-    "mpob_last_update": "2026-12-30T12:00:00+08:00",
+    "source_url": "https://price.mpob.gov.my/pdf/daily/ffb/2026-12-31",
+    "mpob_last_update": "2026-12-31T12:00:00+08:00",
     "is_indicative": false,
-    "scraped_at": "2026-12-31T10:34:21.739457+08:00"
+    "scraped_at": "2026-12-31T12:11:08.937306+08:00"
   },
   "oer": {
     "year": 2026,
@@ -227,7 +227,7 @@
     "source": "MPOB Prestasi Sawit (api/oer)",
     "source_url": "https://prestasisawit.mpob.gov.my/api/oer",
     "source_page_url": "https://prestasisawit.mpob.gov.my/en/oer",
-    "scraped_at": "2026-12-31T10:34:20.202590+08:00",
+    "scraped_at": "2026-12-31T12:11:07.497105+08:00",
     "in_app_since": "2026-12-10"
   },
   "fallback_used": false,
